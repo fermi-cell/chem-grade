@@ -1,0 +1,1011 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FFFCF6">
+<title>化學成績</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Huninn&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#3E3A39;--paper:#FFFCF6;--sub:#6B6462;--line:#E9E2D6;
+  --coral:#F2A497;--yellow:#F6D27A;--water:#A8D3E6;--green:#B9DAA5;
+  --coralT:#FCE6E1;--yellowT:#FDF1CF;--waterT:#E6F3F8;--greenT:#EAF4E3;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--paper);color:var(--ink)}
+body{font-family:'Huninn','Noto Sans TC','PingFang TC','Microsoft JhengHei',system-ui,sans-serif;font-size:17px;-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
+button,input,select{font:inherit;color:var(--ink)}
+button{cursor:pointer}
+a{color:var(--ink)}
+input:focus,button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--water);outline-offset:2px}
+#app{max-width:520px;margin:0 auto;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;position:relative}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.sub{font-size:14px;color:var(--sub)}
+
+/* 頂部 */
+.top{position:sticky;top:0;z-index:5;background:var(--paper);padding:12px 16px;border-bottom:3px solid var(--ink)}
+.toprow{display:flex;align-items:center;gap:10px}
+.toprow h1{margin:0;font-size:24px;font-weight:400;letter-spacing:1px}
+.me{display:flex;align-items:center;gap:6px;background:#fff;border:3px solid var(--ink);border-radius:12px;padding:4px 12px 4px 4px;font-size:14px;line-height:1.2;text-align:left}
+.me i{width:30px;height:30px;border-radius:50%;background:var(--green);border:2px solid var(--ink);display:flex;align-items:center;justify-content:center;font-style:normal;font-size:15px;flex:none}
+.sync{font-size:13px;color:var(--sub);display:flex;align-items:center;gap:6px;margin-top:6px;min-height:20px}
+.sync b{width:10px;height:10px;border-radius:50%;border:2px solid var(--ink);background:var(--green);display:inline-block}
+.sync.busy b{background:var(--yellow);animation:blink 1s infinite}
+.sync.bad b{background:var(--coral)}
+.pills{display:flex;gap:8px;margin-top:10px}
+.pill{flex:1;height:44px;border:3px solid var(--ink);border-radius:12px;background:#fff;font-size:16px;white-space:nowrap}
+.pill.on{background:var(--yellow)}
+.pills.small .pill{height:38px;font-size:15px;border-width:2px}
+.pills.small .pill.on{background:var(--water)}
+.clsel{height:40px;border:3px solid var(--ink);border-radius:12px;background:#fff;padding:0 12px;font-size:15px}
+
+/* 卡片 */
+.list{padding:16px 16px 120px;display:flex;flex-direction:column;gap:14px}
+.card{background:#fff;border:3px solid var(--ink);border-radius:14px;padding:14px 16px}
+.card h2{margin:0;font-size:21px;font-weight:400}
+.cardhead{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.chip{font-size:14px;padding:3px 10px;border-radius:12px;border:2px solid var(--ink);white-space:nowrap;background:#fff}
+.bar{height:12px;border:2px solid var(--ink);border-radius:12px;overflow:hidden;background:var(--paper);margin-top:10px}
+.bar i{display:block;height:100%}
+.acts{display:flex;gap:8px;margin-top:12px}
+.btn{min-height:46px;border:3px solid var(--ink);border-radius:12px;background:#fff;padding:0 16px;font-size:16px;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none}
+.btn.grow{flex:1}
+.btn.y{background:var(--yellow)}.btn.w{background:var(--water)}.btn.c{background:var(--coral)}.btn.g{background:var(--green)}
+.btn:disabled{background:var(--line);cursor:default}
+.icon{width:50px;padding:0}
+.sealed{flex:1;min-height:46px;border:2px dashed var(--ink);border-radius:12px;background:var(--waterT);display:flex;align-items:center;justify-content:center;gap:6px;font-size:15px}
+.linkbtn{align-self:center;border:0;background:transparent;text-decoration:underline;font-size:15px;min-height:44px;padding:0 12px}
+.fab{position:fixed;bottom:calc(20px + env(safe-area-inset-bottom));left:0;right:0;margin:0 auto;width:min(488px,calc(100% - 32px));height:58px;border:3px solid var(--ink);border-radius:12px;background:var(--yellow);font-size:19px;box-shadow:0 5px 0 var(--ink);display:flex;align-items:center;justify-content:center;gap:8px;z-index:6}
+.empty{text-align:center;color:var(--sub);padding:30px 10px;font-size:16px;line-height:1.7}
+
+/* 登記畫面 */
+.ehead{position:sticky;top:0;z-index:5;background:var(--paper);padding:10px 12px 12px;border-bottom:3px solid var(--ink)}
+.back{width:46px;height:46px;flex:none;border:3px solid var(--ink);border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center}
+.qname{width:100%;border:0;border-bottom:3px dashed var(--ink);font-size:21px;padding:2px 0 4px;background:transparent}
+.prog{display:flex;align-items:center;justify-content:space-between;margin-top:10px;padding:6px 8px 6px 14px;border-radius:12px;border:2px solid var(--ink);background:var(--yellowT);font-size:16px;gap:8px}
+.prog.done{background:var(--greenT)}
+.prog button{height:34px;padding:0 12px;border-radius:12px;border:2px solid var(--ink);background:#fff;font-size:14px;white-space:nowrap}
+.rows{padding-bottom:110px}
+.row{display:flex;align-items:center;gap:10px;padding:7px 14px;border-bottom:2px dashed var(--line)}
+.row .seat{width:52px;font-size:15px;color:var(--sub);font-variant-numeric:tabular-nums}
+.row label{flex:1;font-size:19px}
+.score{width:82px;height:50px;border-radius:10px;border:3px solid var(--ink);font-size:21px;text-align:center;background:#fff;font-variant-numeric:tabular-nums}
+.score.empty{border-style:dashed;background:var(--yellowT)}
+.score.bad{background:var(--coralT)}
+.score.abs{background:var(--waterT)}
+.absbtn{width:62px;height:50px;border-radius:10px;border:3px solid var(--ink);background:#fff;font-size:15px}
+.absbtn.on{background:var(--water)}
+.err{padding:4px 14px 8px 76px;font-size:14px;color:#A8402F;background:var(--coralT)}
+.foot{position:fixed;bottom:0;left:0;right:0;margin:0 auto;width:min(520px,100%);padding:12px 16px calc(16px + env(safe-area-inset-bottom));background:var(--paper);border-top:3px solid var(--ink);display:flex;gap:10px;z-index:6}
+.foot .btn{height:56px;font-size:17px}
+
+/* 整份 */
+.legend{padding:12px 16px 8px;font-size:14px;color:var(--sub);display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+.sw{display:inline-block;width:14px;height:14px;border-radius:5px;background:var(--yellowT);border:2px solid var(--ink);vertical-align:-3px}
+.tbox{margin:0 16px 24px;overflow:auto;max-height:calc(100dvh - 210px);background:#fff;border:3px solid var(--ink);border-radius:14px}
+table.t{border-collapse:separate;border-spacing:0;min-width:100%;font-size:17px}
+.t th,.t td{border-bottom:2px solid var(--line);border-right:2px solid var(--line);padding:10px 8px;text-align:center;white-space:nowrap;font-weight:400;font-variant-numeric:tabular-nums}
+.t thead th{position:sticky;top:0;z-index:2;background:var(--waterT)}
+.t th[scope=row]{position:sticky;left:0;z-index:1;background:#fff;text-align:left;padding:10px 12px}
+.t thead th:first-child{left:0;z-index:3;text-align:left}
+.t td.none{background:var(--yellowT)}
+.t td.abs{color:var(--sub)}
+.t th button{border:0;background:transparent;text-decoration:underline;font-size:16px;padding:4px 6px;min-height:40px}
+
+/* 學生頁 */
+.hero{margin:12px 16px 0;border:3px solid var(--ink);border-radius:16px;padding:12px 14px 12px 6px;display:flex;gap:6px;align-items:center;position:relative}
+.hero .lv{display:inline-block;font-size:14px;padding:3px 12px;border-radius:12px;border:2px solid var(--ink);background:var(--paper)}
+.hero h2{font-size:21px;font-weight:400;margin:6px 0 0;line-height:1.3}
+.hero p{font-size:15px;line-height:1.55;margin:4px 0 0;color:#4A4544}
+.hazard{position:absolute;top:-14px;right:14px;width:46px;height:46px;transform:rotate(45deg);background:#fff;border:3px solid var(--coral);outline:3px solid var(--ink);border-radius:6px;display:flex;align-items:center;justify-content:center}
+.hazard svg{transform:rotate(-45deg)}
+.stats{display:flex;gap:8px;margin:12px 16px 0}
+.stat{flex:1;border:3px solid var(--ink);border-radius:12px;padding:6px 8px;background:#fff;text-align:center}
+.stat div:first-child{font-size:13px;color:#4A4544}
+.stat div:last-child{font-size:26px;font-variant-numeric:tabular-nums}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.tile{border:3px solid var(--ink);border-radius:12px;padding:6px 8px 8px;background:#fff}
+.tile .tn{display:flex;justify-content:space-between;font-size:13px}
+.tile .tv{font-size:30px;text-align:center;line-height:1.25;margin-top:2px;font-variant-numeric:tabular-nums}
+.tile .tl{font-size:13px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile.lost{border-style:dashed;color:var(--sub)}
+.tile.none{border-style:dashed;background:var(--paper);color:var(--sub)}
+.hwrow{border:3px solid var(--ink);border-radius:12px;padding:10px 14px;background:#fff;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.hwrow .chip{font-size:15px;padding:4px 12px}
+.keys{display:flex;justify-content:center;gap:6px;align-items:center;margin-top:14px;font-size:13px;color:#4A4544;flex-wrap:wrap}
+.keys span.k{padding:2px 8px;border-radius:12px;border:2px solid var(--ink)}
+
+/* 提示與對話框 */
+.toast{position:fixed;left:0;right:0;margin:0 auto;bottom:calc(96px + env(safe-area-inset-bottom));width:min(488px,calc(100% - 32px));background:var(--yellowT);border:3px solid var(--ink);border-radius:12px;padding:8px 8px 8px 18px;display:flex;align-items:center;justify-content:space-between;gap:10px;z-index:30;font-size:16px}
+.toast.bad{background:var(--coralT)}
+.toast button{height:38px;padding:0 14px;border-radius:12px;border:2px solid var(--ink);background:var(--coral);font-size:15px;white-space:nowrap}
+.mbg{position:fixed;inset:0;background:rgba(62,58,57,.35);display:flex;align-items:center;justify-content:center;padding:24px;z-index:40}
+.modal{background:var(--paper);border:3px solid var(--ink);border-radius:16px;padding:22px 20px 18px;width:100%;max-width:420px}
+.modal h2{margin:0;font-size:21px;font-weight:400}
+.modal p{margin:8px 0 16px;font-size:16px;line-height:1.6;color:#4A4544;word-break:break-all}
+.modal ul{margin:0 0 16px;padding-left:20px;line-height:1.8}
+.mbtns{display:flex;gap:10px}
+.mbtns .btn{flex:1;height:50px}
+
+/* 開場、登入、訊息 */
+.msg{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:32px 24px;gap:14px;min-height:100dvh}
+.msg h1{margin:0;font-size:26px;font-weight:400}
+.msg p{margin:0;font-size:17px;line-height:1.7;color:#4A4544;white-space:pre-line;word-break:break-all}
+.msg .btn.big{background:var(--yellow);box-shadow:0 5px 0 var(--ink);height:54px;padding:0 26px;font-size:18px}
+.gbtn{min-height:44px;display:flex;justify-content:center}
+.hint{font-size:14px;color:var(--sub);line-height:1.7;max-width:340px}
+.skel{background:#fff;border:3px solid var(--line);border-radius:14px;height:150px;animation:breathe 1.4s ease-in-out infinite}
+
+/* 動畫 */
+@keyframes pop{0%{transform:translateY(10px) scale(.97)}60%{transform:translateY(-4px) scale(1.01)}100%{transform:none}}
+@keyframes bub{0%{transform:translateY(0)}100%{transform:translateY(-16px);opacity:0}}
+@keyframes sway{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}
+@keyframes shake{0%,100%{transform:rotate(0)}25%{transform:rotate(-5deg)}75%{transform:rotate(5deg)}}
+@keyframes smoke{0%{transform:translate(0,0) scale(.7)}100%{transform:translate(6px,-22px) scale(1.3);opacity:0}}
+@keyframes boom{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+@keyframes drip{0%{transform:translateY(0)}80%{transform:translateY(46px)}100%{transform:translateY(46px);opacity:0}}
+@keyframes endpoint{0%,40%{fill:#FFFFFF}100%{fill:#F2A497}}
+@keyframes blink{50%{opacity:.35}}
+@keyframes breathe{50%{opacity:.5}}
+.pop{animation:pop .45s cubic-bezier(.3,1.6,.5,1)}
+.sway{transform-origin:50% 90%;animation:sway 3.2s ease-in-out infinite}
+.shake{transform-origin:50% 95%;animation:shake .5s ease-in-out infinite}
+.b1{animation:bub 2.4s ease-in infinite}.b2{animation:bub 2.4s ease-in .8s infinite}.b3{animation:bub 2.4s ease-in 1.6s infinite}
+.smk{transform-box:fill-box;transform-origin:center;animation:smoke 2.4s ease-out infinite}
+.d2{animation-delay:.8s}.d3{animation-delay:1.6s}
+.boom{transform-box:fill-box;transform-origin:center;animation:boom 1.2s ease-in-out infinite}
+.drip{animation:drip 1.1s ease-in infinite}
+.endp{animation:endpoint 2.4s ease-in-out infinite alternate}
+@media (prefers-reduced-motion: reduce){.pop,.sway,.shake,.b1,.b2,.b3,.smk,.boom,.drip,.endp,.sync.busy b,.skel{animation:none}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="layer"></div>
+<script src="config.js"></script>
+<script>
+// ======================================================
+// 設定：config.js，網址參數 ?api=…&cid=… 可以覆蓋（方便分享、測試）
+// ======================================================
+const CONF = (() => {
+  const c = Object.assign({ title: '化學成績', apiUrl: '', clientId: '' }, window.APP_CONFIG || {});
+  try {
+    const q = new URLSearchParams(location.search);
+    if (q.get('api')) localStorage.setItem('cfg_api', q.get('api'));
+    if (q.get('cid')) localStorage.setItem('cfg_cid', q.get('cid'));
+    if (q.get('reset') === '1') { localStorage.removeItem('cfg_api'); localStorage.removeItem('cfg_cid'); }
+    c.apiUrl = localStorage.getItem('cfg_api') || c.apiUrl;
+    c.clientId = localStorage.getItem('cfg_cid') || c.clientId;
+  } catch (e) {}
+  return c;
+})();
+
+// ======================================================
+// 小工具
+// ======================================================
+const $app = document.getElementById('app');
+const $layer = document.getElementById('layer');
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store = {
+  get(k){ try { return JSON.parse(localStorage.getItem(k)); } catch(e){ return null; } },
+  set(k,v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} },
+  del(k){ try { localStorage.removeItem(k); } catch(e){} }
+};
+const isBad = v => { v = String(v == null ? '' : v).trim(); if (v === '' || v === '/') return false; const n = Number(v); return !(isFinite(n) && n >= 0 && n <= 100); };
+const today = () => { const d = new Date(); return String(d.getMonth()+1).padStart(2,'0') + '/' + String(d.getDate()).padStart(2,'0'); };
+
+const ICON = {
+  back: '<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg>',
+  trash: '<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>',
+  plus: '<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
+  lock: '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="3"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>',
+  refresh: '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v5h-5"/></svg>',
+  flask: '<svg class="sway" width="56" height="56" viewBox="0 0 64 64" aria-hidden="true"><circle class="b1" cx="27" cy="20" r="3" fill="#FFFCF6" stroke="#3E3A39" stroke-width="2"/><circle class="b2" cx="35" cy="16" r="2.5" fill="#FFFCF6" stroke="#3E3A39" stroke-width="2"/><circle class="b3" cx="31" cy="24" r="2" fill="#FFFCF6" stroke="#3E3A39" stroke-width="2"/><path d="M25 26V34L12 54a4 4 0 0 0 3.5 6H48.5a4 4 0 0 0 3.5-6L39 34V26Z" fill="#fff"/><path d="M18.5 46H45.5L51.5 55.5a3 3 0 0 1-2.6 4.5H15.1a3 3 0 0 1-2.6-4.5Z" fill="#A8D3E6"/><path d="M25 26V34L12 54a4 4 0 0 0 3.5 6H48.5a4 4 0 0 0 3.5-6L39 34V26" fill="none" stroke="#3E3A39" stroke-width="3" stroke-linejoin="round"/><rect x="22" y="22" width="20" height="5" rx="2.5" fill="#F2A497" stroke="#3E3A39" stroke-width="3"/><circle cx="27" cy="52" r="1.6" fill="#3E3A39"/><circle cx="37" cy="52" r="1.6" fill="#3E3A39"/><path d="M30 55q2 2 4 0" fill="none" stroke="#3E3A39" stroke-width="1.8" stroke-linecap="round"/></svg>',
+  bottle: (color, glyph) => '<svg width="130" height="150" viewBox="0 0 130 150" aria-hidden="true"><rect x="48" y="8" width="34" height="18" rx="5" fill="#F2A497" stroke="#3E3A39" stroke-width="3.5"/><path d="M52 26V40Q24 50 24 78V128a12 12 0 0 0 12 12H94a12 12 0 0 0 12-12V78Q106 50 78 40V26" fill="#fff" stroke="#3E3A39" stroke-width="3.5" stroke-linejoin="round"/><rect x="36" y="74" width="58" height="46" rx="8" fill="' + color + '" stroke="#3E3A39" stroke-width="3"/><text x="65" y="108" text-anchor="middle" font-size="34" fill="#3E3A39">' + glyph + '</text></svg>',
+  titration: '<svg width="150" height="190" viewBox="0 0 150 190" aria-hidden="true"><rect x="68" y="6" width="14" height="78" rx="4" fill="#fff" stroke="#3E3A39" stroke-width="3"/><rect x="71" y="30" width="8" height="51" fill="#A8D3E6"/><path d="M70 84h10l-3 12h-4Z" fill="#fff" stroke="#3E3A39" stroke-width="3" stroke-linejoin="round"/><circle class="drip" cx="75" cy="102" r="4" fill="#A8D3E6" stroke="#3E3A39" stroke-width="2"/><path class="endp" d="M61 124V136L38 172a6 6 0 0 0 5 9H107a6 6 0 0 0 5-9L89 136V124Z" fill="#fff"/><path d="M61 124V136L38 172a6 6 0 0 0 5 9H107a6 6 0 0 0 5-9L89 136V124" fill="none" stroke="#3E3A39" stroke-width="3.5" stroke-linejoin="round"/></svg>'
+};
+
+function toast(text, opt) {
+  opt = opt || {};
+  clearTimeout(toast.t);
+  const old = document.getElementById('toast');
+  if (old) old.remove();
+  const el = document.createElement('div');
+  el.id = 'toast';
+  el.className = 'toast pop' + (opt.bad ? ' bad' : '');
+  el.setAttribute('role', 'status');
+  el.innerHTML = '<span>' + esc(text) + '</span>' + (opt.label ? '<button>' + esc(opt.label) + '</button>' : '');
+  if (opt.label) el.querySelector('button').onclick = () => { el.remove(); opt.fn(); };
+  document.body.appendChild(el);
+  toast.t = setTimeout(() => el.remove(), opt.bad ? 8000 : 4500);
+}
+function modal(inner) {
+  $layer.innerHTML = '<div class="mbg"><div class="modal pop" role="dialog" aria-modal="true">' + inner + '</div></div>';
+  const f = $layer.querySelector('button');
+  if (f) f.focus();
+}
+function closeModal() { $layer.innerHTML = ''; }
+function msgHTML(icon, title, text, extra) {
+  return '<div class="msg pop">' + icon + '<h1>' + esc(title) + '</h1>' + (text ? '<p>' + esc(text) + '</p>' : '') + (extra || '') + '</div>';
+}
+
+// ======================================================
+// 登入（Google Identity Services）
+// 學生在 Google 自己的視窗選帳號，不受瀏覽器多帳號影響
+// ======================================================
+const AUTH = { token: null, exp: 0, ready: false, waiters: [] };
+
+function jwtExp(t) {
+  try {
+    const p = JSON.parse(decodeURIComponent(escape(atob(t.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')))));
+    return Number(p.exp) || 0;
+  } catch (e) { return 0; }
+}
+function setToken(t) {
+  AUTH.token = t; AUTH.exp = jwtExp(t);
+  store.set('chem_token', t);
+}
+function clearToken() {
+  AUTH.token = null; AUTH.exp = 0;
+  store.del('chem_token');
+}
+function tokenValid() { return AUTH.token && AUTH.exp - Date.now() / 1000 > 90; }
+
+function loadGIS() {
+  return new Promise((ok, bad) => {
+    if (window.google && google.accounts && google.accounts.id) return ok();
+    const s = document.createElement('script');
+    s.src = 'https://accounts.google.com/gsi/client';
+    s.async = true;
+    s.onload = () => ok();
+    s.onerror = () => bad(new Error('Google 登入元件載入失敗，請檢查網路'));
+    document.head.appendChild(s);
+  });
+}
+
+function initGIS() {
+  if (AUTH.ready) return;
+  google.accounts.id.initialize({
+    client_id: CONF.clientId,
+    callback: r => onCredential(r.credential),
+    auto_select: true,
+    cancel_on_tap_outside: false,
+    use_fedcm_for_prompt: true
+  });
+  AUTH.ready = true;
+}
+
+function onCredential(cred) {
+  setToken(cred);
+  closeModal();
+  const w = AUTH.waiters.splice(0);
+  if (w.length) w.forEach(fn => fn());
+  else boot();
+}
+
+function showLogin(note) {
+  $app.innerHTML = msgHTML(ICON.flask.replace('width="56" height="56"', 'width="120" height="120"'),
+    (CONF.title || '化學成績'),
+    '',
+    (note ? '<p style="color:#A8402F">' + esc(note) + '</p>' : '')
+    + '<div id="gbtn" class="gbtn"></div>'
+    + '<div class="hint">請用<b>學校的 Google 帳號</b>登入。<br>手機登入了好幾個帳號也沒關係，按下按鈕後選學校帳號就好。</div>');
+  loadGIS().then(() => {
+    initGIS();
+    google.accounts.id.renderButton(document.getElementById('gbtn'), {
+      type: 'standard', theme: 'outline', size: 'large', shape: 'pill', text: 'signin_with', locale: 'zh-TW', width: 280
+    });
+    google.accounts.id.prompt();
+  }).catch(e => {
+    document.getElementById('gbtn').innerHTML = '<p style="color:#A8402F">' + esc(e.message) + '</p><button class="btn y" onclick="location.reload()">重新整理</button>';
+  });
+}
+
+// 登入過期時：跳出登入視窗，登入後自動繼續剛剛的動作
+function reauth() {
+  return new Promise(ok => {
+    AUTH.waiters.push(ok);
+    if (document.getElementById('gbtn2')) return;
+    modal('<h2>登入時間到了</h2><p>為了保護成績，請再登入一次，剛剛的動作會自動繼續。</p><div id="gbtn2" class="gbtn"></div>');
+    loadGIS().then(() => {
+      initGIS();
+      google.accounts.id.renderButton(document.getElementById('gbtn2'), { theme: 'outline', size: 'large', shape: 'pill', locale: 'zh-TW', width: 260 });
+      google.accounts.id.prompt();
+    });
+  });
+}
+
+function switchAccount() {
+  clearToken();
+  try { google.accounts.id.disableAutoSelect(); } catch (e) {}
+  closeModal();
+  showLogin();
+}
+
+// ======================================================
+// 呼叫後端（Apps Script）
+// text/plain 避免瀏覽器預檢；登入過期會自動請使用者重新登入再繼續
+// ======================================================
+async function api(action, args, retried) {
+  if (!tokenValid()) await reauth();
+  let res;
+  try {
+    const r = await fetch(CONF.apiUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ action: action, token: AUTH.token, args: args || {} }),
+      redirect: 'follow'
+    });
+    res = await r.json();
+  } catch (e) {
+    throw new Error('網路好像斷了');
+  }
+  if (res.ok) return res.data;
+  if (res.code === 'AUTH' && !retried) {
+    clearToken();
+    await reauth();
+    return api(action, args, true);
+  }
+  const err = new Error(res.error || '發生錯誤');
+  err.code = res.code;
+  throw err;
+}
+
+// ======================================================
+// 開場
+// ======================================================
+function splash(text) {
+  $app.innerHTML = msgHTML(ICON.titration, '滴定中…', text || '正在讀取你的資料，快到終點了');
+}
+
+async function boot() {
+  if (!CONF.apiUrl || !CONF.clientId) {
+    $app.innerHTML = msgHTML(ICON.bottle('#F6D27A', '!'), '入口還沒設定好',
+      '請老師在 config.js 填入 Apps Script 網址和 Google 用戶端 ID。');
+    return;
+  }
+  const saved = store.get('chem_token');
+  if (saved && !AUTH.token) setToken(saved);
+  if (!tokenValid()) { clearToken(); return showLogin(); }
+
+  splash();
+  loadGIS().then(initGIS).catch(() => {});
+  try {
+    const b = await api('boot');
+    BOOT = b;
+    if (b.screen === 'helper') return H.start();
+    if (b.screen === 'student') return STU.start();
+    if (b.screen === 'notInList') {
+      $app.innerHTML = msgHTML(ICON.bottle('#A8D3E6', '∅'), '試劑櫃找不到你',
+        '帳號 ' + b.email + '\n不在任何一間實驗室的名單上。\n如果用錯帳號，請換成學校帳號；\n確定帳號沒錯的話，請聯絡化學老師。',
+        '<button class="btn big" onclick="switchAccount()">換一個帳號登入</button>');
+      return;
+    }
+  } catch (e) {
+    if (e.code === 'SETUP') {
+      $app.innerHTML = msgHTML(ICON.bottle('#F6D27A', '!'), '系統還在準備中', e.message);
+    } else {
+      $app.innerHTML = msgHTML(ICON.bottle('#F6D27A', '!'), '反應中斷', e.message + '\n請確認網路後再試一次。',
+        '<button class="btn big" onclick="boot()">重新加熱</button>');
+    }
+  }
+}
+
+let BOOT = null;
+function meChip(roleText) {
+  const u = BOOT.user;
+  return '<button class="me" data-act="me" aria-label="帳號：' + esc(u.email) + '"><i>' + esc((u.name || '我').slice(0, 1)) + '</i><span>' + esc(u.name || '') + '<br><span class="sub" style="font-size:12px">' + roleText + '</span></span></button>';
+}
+function showMe() {
+  modal('<h2>目前登入的帳號</h2><p>' + esc(BOOT.user.email) + '</p><div class="mbtns"><button class="btn" data-act="mclose">關閉</button><button class="btn y" data-act="switch">換帳號</button></div>');
+}
+
+// ======================================================
+// 小老師／老師：小考登記
+// ======================================================
+const H = (() => {
+  const S = { screen: 'home', code: null, data: null, cache: {}, term: null, edit: null, syncing: 0, syncError: false };
+  const isTeacher = () => BOOT.user && BOOT.user.role === 'teacher';
+  const termData = () => S.data.terms.find(t => t.name === S.term) || S.data.terms[0];
+  const filledOf = (q, students) => students.filter(s => (q.scores[s.seat] || '') !== '').length;
+
+  function start() {
+    if (!BOOT.data) {
+      $app.innerHTML = msgHTML(ICON.bottle('#F6D27A', '!'), '還沒有可登記的班級', '請老師在中控新增班級。');
+      return;
+    }
+    setClass(BOOT.data);
+    render();
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible' && S.screen !== 'entry' && Date.now() - (S.data.fetchedAt || 0) > 60000) refresh(true);
+    });
+  }
+
+  function setClass(d) {
+    S.cache[d.code] = d;
+    const keep = S.code === d.code && S.term;
+    S.code = d.code;
+    S.data = d;
+    if (!keep || !d.terms.some(t => t.name === S.term)) S.term = d.currentTerm;
+  }
+
+  function topBar() {
+    const classes = BOOT.user.classes || [];
+    const syncCls = S.syncError ? 'sync bad' : (S.syncing ? 'sync busy' : 'sync');
+    const syncText = S.syncError ? '有資料還沒同步' : (S.syncing ? '同步中…' : '已同步');
+    return '<div class="top"><div class="toprow">' + ICON.flask
+      + '<div style="flex:1;min-width:0"><div class="sub">' + esc(S.data.name) + ' 化學</div><h1>小考登記</h1></div>'
+      + meChip(isTeacher() ? '老師' : '小老師') + '</div>'
+      + '<div class="toprow" style="justify-content:space-between">'
+      + '<div class="' + syncCls + '" role="status"><b></b>' + syncText + '</div>'
+      + '<div style="display:flex;gap:8px;align-items:center;margin-top:6px">'
+      + (classes.length > 1 ? '<label class="sr" for="clsel">班級</label><select id="clsel" class="clsel" data-change="class">' + classes.map(c => '<option value="' + esc(c.code) + '"' + (c.code === S.code ? ' selected' : '') + '>' + esc(c.name) + '</option>').join('') + '</select>' : '')
+      + '<button class="btn icon" style="min-height:40px;height:40px;width:44px" data-act="refresh" aria-label="重新整理">' + ICON.refresh + '</button>'
+      + '</div></div>'
+      + '<div class="pills small" role="tablist" aria-label="段考">' + S.data.terms.map(t => '<button role="tab" class="pill' + (t.name === S.term ? ' on' : '') + '" data-act="term" data-term="' + esc(t.name) + '">' + esc(t.name) + '</button>').join('') + '</div>'
+      + '<div class="pills" role="tablist">'
+      + '<button role="tab" class="pill' + (S.screen === 'home' ? ' on' : '') + '" data-act="go" data-to="home">小考清單</button>'
+      + '<button role="tab" class="pill' + (S.screen === 'table' ? ' on' : '') + '" data-act="go" data-to="table">看整份成績</button>'
+      + '</div></div>';
+  }
+
+  function homeView() {
+    const t = termData();
+    const total = t.students.length;
+    const qs = t.quizzes.slice().sort((a, b) => b.col - a.col);
+    let h = topBar() + '<div class="list pop">';
+    if (t.missing) h += '<div class="empty">整合表裡找不到「' + esc(t.name) + '」分頁，請老師檢查。</div>';
+    else if (!total) h += '<div class="empty">這一段還沒有學生名單。<br>請老師在名單分頁貼上學生，再執行「同步名單」。</div>';
+    else if (!qs.length) h += '<div class="empty">' + esc(t.name) + '還沒有小考，<br>按下方「新增小考」配製第一瓶溶液吧！</div>';
+
+    qs.forEach(q => {
+      const f = filledOf(q, t.students);
+      const done = f === total && total > 0;
+      const pct = total ? Math.round(f / total * 100) : 0;
+      let chip, chipBg;
+      if (q.pending) { chip = '同步中…'; chipBg = 'var(--yellowT)'; }
+      else if (q.failed) { chip = '未同步'; chipBg = 'var(--coral)'; }
+      else if (q.locked) { chip = '已密封'; chipBg = 'var(--water)'; }
+      else if (done) { chip = '已完成'; chipBg = 'var(--green)'; }
+      else { chip = '未登記完'; chipBg = 'var(--yellow)'; }
+      const label = f === 0 ? '開始登記' : (done ? '查看／修改' : '繼續登記');
+      const canEdit = !q.locked || isTeacher();
+      const dis = q.pending ? ' disabled' : '';
+
+      h += '<div class="card"><div class="cardhead"><div><h2>' + esc(q.name) + '</h2>'
+        + '<div class="sub" style="font-size:15px;margin-top:2px">' + esc(q.date || '') + (q.date ? ' ・ ' : '') + '已登記 ' + f + ' / ' + total + ' 人</div></div>'
+        + '<span class="chip" style="background:' + chipBg + '">' + chip + '</span></div>'
+        + '<div class="bar"><i style="width:' + pct + '%;background:' + (done ? 'var(--green)' : 'var(--yellow)') + '"></i></div><div class="acts">';
+      if (q.failed) h += '<button class="btn grow c" data-act="retry" data-id="' + esc(q.id) + '">重新加熱（再傳一次）</button>';
+      else if (!canEdit) h += '<div class="sealed">' + ICON.lock + '已密封保存，不能修改</div>';
+      else {
+        h += '<button class="btn grow w" data-act="open" data-id="' + esc(q.id) + '"' + dis + '>' + label + '</button>';
+        if (isTeacher()) h += '<button class="btn icon" data-act="lock" data-id="' + esc(q.id) + '" aria-label="' + (q.locked ? '解除密封' : '密封') + '"' + dis + (q.locked ? ' style="background:var(--water)"' : '') + '>' + ICON.lock + '</button>';
+        h += '<button class="btn icon" data-act="ask" data-id="' + esc(q.id) + '" aria-label="倒掉這次小考"' + dis + '>' + ICON.trash + '</button>';
+      }
+      h += '</div></div>';
+    });
+    if (S.data.trash.length) h += '<button class="linkbtn" data-act="go" data-to="trash">廢液回收桶（' + S.data.trash.length + '）</button>';
+    h += '</div>';
+    if (!t.missing && total) h += '<button class="fab" data-act="new">' + ICON.plus + '新增小考</button>';
+    return h;
+  }
+
+  function tableView() {
+    const t = termData();
+    const qs = t.quizzes.slice().sort((a, b) => a.col - b.col);
+    let h = topBar() + '<div class="pop"><div class="legend"><span><span class="sw"></span> 未登記</span><span>/ 缺考</span><span>點小考名稱可以修改</span></div>';
+    if (!qs.length) return h + '<div class="empty">' + esc(t.name) + '還沒有小考。</div></div>';
+    h += '<div class="tbox"><table class="t"><thead><tr><th scope="col">座號 姓名</th>';
+    qs.forEach(q => {
+      const can = (!q.locked || isTeacher()) && !q.pending && !q.failed && !q.tmp;
+      h += '<th scope="col">' + (can ? '<button data-act="open" data-id="' + esc(q.id) + '">' + esc(q.name) + '</button>' : esc(q.name) + (q.locked ? '（封）' : '')) + '</th>';
+    });
+    h += '</tr></thead><tbody>';
+    t.students.forEach(s => {
+      h += '<tr><th scope="row"><span class="sub">' + esc(s.seat) + '</span> ' + esc(s.name) + '</th>';
+      qs.forEach(q => {
+        const v = q.scores[s.seat] || '';
+        h += '<td class="' + (v === '' ? 'none' : (v === '/' ? 'abs' : '')) + '">' + (v === '' ? '—' : esc(v)) + '</td>';
+      });
+      h += '</tr>';
+    });
+    return h + '</tbody></table></div></div>';
+  }
+
+  function trashView() {
+    let h = '<div class="top"><div class="toprow"><button class="back" data-act="go" data-to="home" aria-label="返回">' + ICON.back + '</button><h1 style="font-size:21px">廢液回收桶</h1></div></div>'
+      + '<div class="list pop"><p class="sub" style="margin:0">倒掉的小考會先放在這裡，' + (isTeacher() ? '老師可以永久清除。' : '只有老師能永久清除。') + '</p>';
+    if (!S.data.trash.length) h += '<div class="empty">回收桶是空的，很環保！</div>';
+    S.data.trash.forEach(x => {
+      h += '<div class="card"><h2 style="font-size:18px">' + esc(x.name) + '</h2>'
+        + '<div class="sub">' + esc(x.term) + ' ・ ' + esc(x.date) + ' ・ ' + x.filled + ' 筆 ・ ' + esc(x.deletedAt) + ' 倒掉</div>'
+        + '<div class="acts"><button class="btn grow g" data-act="restore" data-id="' + esc(x.id) + '">還原</button>'
+        + (isTeacher() ? '<button class="btn" data-act="purge" data-id="' + esc(x.id) + '">永久清除</button>' : '') + '</div></div>';
+    });
+    return h + '</div>';
+  }
+
+  function render() {
+    if (S.screen === 'entry') return renderEntry();
+    const y = window.scrollY;
+    $app.innerHTML = S.screen === 'table' ? tableView() : S.screen === 'trash' ? trashView() : homeView();
+    if (S.keep) window.scrollTo(0, y);
+    S.keep = false;
+  }
+  function rerender() { if (S.screen === 'entry') return; S.keep = true; render(); }
+
+  // ---------- 登記 ----------
+  const draftKey = id => 'draft:' + S.code + ':' + S.term + ':' + (id || 'new');
+
+  function openEntry(id) {
+    const t = termData();
+    const q = id ? t.quizzes.find(x => x.id === id) : null;
+    if (q && q.locked && !isTeacher()) return;
+    const orig = q ? Object.assign({}, q.scores) : {};
+    const count = t.quizzes.filter(x => /^小考\s*\d+$/.test(x.name)).length;
+    S.edit = { id: q ? q.id : null, name: q ? q.name : '小考 ' + (count + 1), origName: q ? q.name : '', date: q ? (q.date || today()) : today(), orig: orig, draft: Object.assign({}, orig), students: t.students.slice() };
+    const saved = store.get(draftKey(S.edit.id));
+    if (saved && saved.draft) {
+      Object.assign(S.edit.draft, saved.draft);
+      if (saved.name) S.edit.name = saved.name;
+      setTimeout(() => toast('已恢復上次還沒儲存的輸入'), 50);
+    }
+    S.screen = 'entry';
+    renderEntry();
+    window.scrollTo(0, 0);
+  }
+
+  function renderEntry() {
+    const e = S.edit;
+    let h = '<div class="ehead"><div class="toprow"><button class="back" data-act="cancel" aria-label="返回">' + ICON.back + '</button>'
+      + '<div style="flex:1"><label for="qname" class="sub" style="font-size:13px">小考名稱（可修改）</label>'
+      + '<input id="qname" class="qname" maxlength="30" value="' + esc(e.name) + '" autocomplete="off"></div>'
+      + '<span class="sub">' + esc(e.date) + '</span></div><div class="prog" id="prog"></div></div><div class="rows pop">';
+    e.students.forEach((s, i) => {
+      h += '<div class="row"><span class="seat">' + esc(s.seat) + '</span><label for="in-' + i + '">' + esc(s.name) + '</label>'
+        + '<input id="in-' + i + '" class="score" data-i="' + i + '" inputmode="decimal" enterkeyhint="next" autocomplete="off" placeholder="分數" value="' + esc(e.draft[s.seat] || '') + '">'
+        + '<button class="absbtn" data-act="absent" data-i="' + i + '" aria-pressed="false">缺考</button></div>'
+        + '<div class="err" id="err-' + i + '" hidden>超出量程！只能填 0～100，缺考請按「缺考」</div>';
+    });
+    h += '</div><div class="foot"><button class="btn" style="width:100px" data-act="cancel">取消</button><button class="btn grow c" id="savebtn" data-act="save"></button></div>';
+    $app.innerHTML = h;
+    e.students.forEach((s, i) => paintRow(i));
+    paintProgress();
+  }
+
+  function paintRow(i) {
+    const e = S.edit;
+    const v = e.draft[e.students[i].seat] || '';
+    const inp = document.getElementById('in-' + i);
+    const btn = document.querySelector('[data-act="absent"][data-i="' + i + '"]');
+    const bad = isBad(v);
+    inp.className = 'score' + (v === '' ? ' empty' : bad ? ' bad' : v === '/' ? ' abs' : '');
+    inp.setAttribute('aria-invalid', bad ? 'true' : 'false');
+    btn.classList.toggle('on', v === '/');
+    btn.setAttribute('aria-pressed', v === '/' ? 'true' : 'false');
+    document.getElementById('err-' + i).hidden = !bad;
+  }
+
+  function paintProgress() {
+    const e = S.edit;
+    const total = e.students.length;
+    const filled = e.students.filter(s => (e.draft[s.seat] || '') !== '').length;
+    const left = total - filled;
+    const bad = e.students.some(s => isBad(e.draft[s.seat]));
+    const p = document.getElementById('prog');
+    p.className = 'prog' + (left ? '' : ' done');
+    p.innerHTML = left ? '<span>還有 ' + left + ' 支試管沒加樣品（' + filled + '/' + total + '）</span><button data-act="jump">跳到未填</button>' : '<span>全部樣品就位！</span>';
+    const sb = document.getElementById('savebtn');
+    const nameOk = e.name.trim() !== '';
+    sb.disabled = bad || !nameOk;
+    sb.textContent = bad ? '有分數超出量程' : !nameOk ? '請輸入小考名稱' : left ? '先儲存（還有 ' + left + ' 人未填）' : '儲存';
+  }
+
+  const saveDraft = () => store.set(draftKey(S.edit.id), { draft: S.edit.draft, name: S.edit.name, at: Date.now() });
+
+  function focusRow(i) {
+    const el = document.getElementById('in-' + i);
+    if (!el) return false;
+    el.focus();
+    try { el.select(); } catch (err) {}
+    el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    return true;
+  }
+
+  function isDirty() {
+    const e = S.edit;
+    return e && (e.name.trim() !== e.origName || e.students.some(s => (e.draft[s.seat] || '') !== (e.orig[s.seat] || '')));
+  }
+
+  function saveEntry() {
+    const e = S.edit;
+    const name = e.name.trim();
+    if (!name || e.students.some(s => isBad(e.draft[s.seat]))) return;
+    const changes = [];
+    e.students.forEach(s => {
+      const o = (e.orig[s.seat] || '').trim();
+      const n = (e.draft[s.seat] || '').trim();
+      if (o !== n) changes.push({ seat: s.seat, old: o, new: n });
+    });
+    store.del(draftKey(e.id));
+    if (e.id && !changes.length && name === e.origName) { S.edit = null; S.screen = 'home'; render(); return; }
+
+    const t = termData();
+    const scores = {};
+    e.students.forEach(s => { const v = (e.draft[s.seat] || '').trim(); if (v) scores[s.seat] = v; });
+    let q;
+    if (!e.id) {
+      q = { id: 'tmp' + Date.now(), col: 9999, tmp: true, name: name, date: e.date, locked: false, scores: scores };
+      t.quizzes.push(q);
+    } else {
+      q = t.quizzes.find(x => x.id === e.id);
+      q.name = name; q.scores = scores;
+    }
+    q.job = { code: S.code, term: S.term, id: e.id, name: name, date: e.date, changes: changes };
+    S.edit = null; S.screen = 'home';
+    render();
+    window.scrollTo(0, 0);
+    send(q);
+  }
+
+  function send(q) {
+    const j = q.job;
+    q.pending = true; q.failed = null;
+    S.syncing++; S.syncError = false;
+    rerender();
+    api('saveQuiz', { code: j.code, term: j.term, id: j.id, name: j.name, date: j.date, changes: j.changes }).then(r => {
+      S.syncing--;
+      const t = S.cache[j.code] && S.cache[j.code].terms.find(x => x.name === j.term);
+      if (t) {
+        const i = t.quizzes.indexOf(q);
+        if (i >= 0) t.quizzes[i] = r.quiz; else t.quizzes.push(r.quiz);
+      }
+      if (r.conflicts && r.conflicts.length) showConflicts(r.quiz, r.conflicts);
+      else toast('樣品已封存「' + r.quiz.name + '」');
+      rerender();
+    }).catch(e => {
+      S.syncing--;
+      q.pending = false; q.failed = e.message; S.syncError = true;
+      toast('反應中斷：' + e.message, { bad: true, label: '重新加熱', fn: () => send(q) });
+      rerender();
+    });
+  }
+
+  function showConflicts(quiz, list) {
+    const t = termData();
+    const nameOf = seat => (t.students.find(s => s.seat === seat) || {}).name || '';
+    modal('<h2>有人同時在登記！</h2><p>另一位小老師剛好也改了這些格子，系統先保留對方的分數，請確認：</p><ul>'
+      + list.map(c => '<li>' + esc(c.seat) + ' ' + esc(nameOf(c.seat)) + '：對方 <b>' + esc(c.server || '空白') + '</b>，你填 <b>' + esc(c.mine || '空白') + '</b></li>').join('')
+      + '</ul><div class="mbtns"><button class="btn" data-act="mclose">知道了</button><button class="btn w" data-act="mopen" data-id="' + esc(quiz.id) + '">去修改</button></div>');
+  }
+
+  // ---------- 倒掉、還原、密封 ----------
+  function askDelete(id) {
+    const t = termData();
+    const q = t.quizzes.find(x => x.id === id);
+    if (!q) return;
+    modal('<h2>把「' + esc(q.name) + '」倒入廢液桶？</h2><p>這次小考的 ' + filledOf(q, t.students) + ' 筆成績會先放進廢液回收桶，需要時可以還原。</p>'
+      + '<div class="mbtns"><button class="btn" data-act="mclose">取消</button><button class="btn c" data-act="dodelete" data-id="' + esc(q.id) + '">倒掉</button></div>');
+  }
+
+  function doDelete(id) {
+    closeModal();
+    const code = S.code, term = S.term, t = termData();
+    const idx = t.quizzes.findIndex(x => x.id === id);
+    if (idx < 0) return;
+    const q = t.quizzes.splice(idx, 1)[0];
+    S.syncing++; rerender();
+    api('deleteQuiz', { code: code, term: term, id: q.id }).then(r => {
+      S.syncing--;
+      S.cache[code].trash = r.trash;
+      toast('已倒入廢液回收桶', { label: '復原', fn: () => restore(r.trashId) });
+      rerender();
+    }).catch(e => {
+      S.syncing--;
+      t.quizzes.splice(idx, 0, q);
+      toast('倒不掉：' + e.message, { bad: true });
+      rerender();
+    });
+  }
+
+  function restore(id) {
+    const code = S.code;
+    S.syncing++; rerender();
+    api('restoreQuiz', { code: code, trashId: id }).then(d => {
+      S.syncing--;
+      if (S.code === code) setClass(d); else S.cache[code] = d;
+      toast('已從回收桶還原');
+      rerender();
+    }).catch(e => { S.syncing--; toast('還原失敗：' + e.message, { bad: true }); rerender(); });
+  }
+
+  function doPurge(id) {
+    closeModal();
+    const code = S.code;
+    S.syncing++;
+    api('purgeTrash', { code: code, trashId: id }).then(r => {
+      S.syncing--; S.cache[code].trash = r.trash; rerender();
+    }).catch(e => { S.syncing--; toast('清除失敗：' + e.message, { bad: true }); rerender(); });
+  }
+
+  function toggleLock(id) {
+    const q = termData().quizzes.find(x => x.id === id);
+    if (!q) return;
+    q.locked = !q.locked;
+    S.syncing++; rerender();
+    api('setLock', { code: S.code, term: S.term, id: q.id, locked: q.locked }).then(r => {
+      if (r && r.id) q.id = r.id;
+      S.syncing--;
+      toast(q.locked ? '已密封「' + q.name + '」，小老師不能再改' : '已解除密封');
+      rerender();
+    }).catch(e => {
+      S.syncing--; q.locked = !q.locked;
+      toast('設定失敗：' + e.message, { bad: true }); rerender();
+    });
+  }
+
+  // ---------- 更新、換班 ----------
+  function refresh(silent) {
+    const code = S.code;
+    if (!silent) { S.syncing++; rerender(); }
+    api('getClass', { code: code }).then(d => {
+      if (!silent) S.syncing--;
+      const old = S.cache[code];
+      if (old) old.terms.forEach(ot => {
+        const nt = d.terms.find(x => x.name === ot.name);
+        if (!nt) return;
+        ot.quizzes.filter(q => q.pending || q.failed).forEach(q => {
+          if (q.tmp) nt.quizzes.push(q);
+          else { const i = nt.quizzes.findIndex(x => x.id === q.id); if (i >= 0) nt.quizzes[i] = q; }
+        });
+      });
+      if (S.code === code) setClass(d); else S.cache[code] = d;
+      if (!silent) toast('已更新成最新資料');
+      rerender();
+    }).catch(e => {
+      if (!silent) { S.syncing--; toast('反應中斷：' + e.message, { bad: true, label: '重新加熱', fn: () => refresh(false) }); }
+      rerender();
+    });
+  }
+
+  function switchClass(code) {
+    if (S.cache[code]) { setClass(S.cache[code]); render(); refresh(true); return; }
+    S.code = code;
+    $app.innerHTML = '<div class="list"><div class="skel"></div><div class="skel"></div><div class="skel"></div></div>';
+    api('getClass', { code: code }).then(d => { setClass(d); render(); })
+      .catch(e => { $app.innerHTML = msgHTML(ICON.bottle('#F6D27A', '!'), '反應中斷', e.message); });
+  }
+
+  // ---------- 事件 ----------
+  const ACT = {
+    go: d => { S.screen = d.to; render(); window.scrollTo(0, 0); },
+    term: d => { S.term = d.term; render(); },
+    refresh: () => refresh(false),
+    new: () => openEntry(null),
+    open: d => { if (!String(d.id).startsWith('tmp')) openEntry(d.id); },
+    ask: d => askDelete(d.id),
+    dodelete: d => doDelete(d.id),
+    restore: d => restore(d.id),
+    purge: d => modal('<h2>永久清除？</h2><p>清除後就救不回來了。</p><div class="mbtns"><button class="btn" data-act="mclose">取消</button><button class="btn c" data-act="dopurge" data-id="' + esc(d.id) + '">永久清除</button></div>'),
+    dopurge: d => doPurge(d.id),
+    lock: d => toggleLock(d.id),
+    retry: d => { const q = termData().quizzes.find(x => x.id === d.id); if (q && q.job) send(q); },
+    mopen: d => { closeModal(); openEntry(d.id); },
+    save: () => saveEntry(),
+    cancel: () => {
+      if (isDirty()) modal('<h2>不儲存就離開？</h2><p>剛剛輸入的分數已經暫存在這支手機，下次打開會自動恢復。</p><div class="mbtns"><button class="btn" data-act="mclose">繼續登記</button><button class="btn y" data-act="leave">先離開</button></div>');
+      else { store.del(draftKey(S.edit.id)); S.edit = null; S.screen = 'home'; render(); }
+    },
+    leave: () => { closeModal(); S.edit = null; S.screen = 'home'; render(); },
+    jump: () => { const e = S.edit; const i = e.students.findIndex(s => (e.draft[s.seat] || '') === ''); if (i >= 0) focusRow(i); },
+    absent: d => {
+      const e = S.edit, i = Number(d.i), seat = e.students[i].seat;
+      e.draft[seat] = e.draft[seat] === '/' ? '' : '/';
+      document.getElementById('in-' + i).value = e.draft[seat];
+      paintRow(i); paintProgress(); saveDraft();
+    }
+  };
+
+  function onInput(el) {
+    if (!S.edit) return;
+    if (el.id === 'qname') { S.edit.name = el.value; paintProgress(); saveDraft(); }
+    else if (el.classList.contains('score')) {
+      const i = Number(el.dataset.i);
+      const v = el.value.replace(/\s/g, '').replace(/[０-９．]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0));
+      if (v !== el.value) el.value = v;
+      S.edit.draft[S.edit.students[i].seat] = v;
+      paintRow(i); paintProgress(); saveDraft();
+    }
+  }
+
+  function onKey(ev) {
+    const el = ev.target;
+    if (ev.key === 'Enter' && el.classList && el.classList.contains('score')) {
+      ev.preventDefault();
+      if (!focusRow(Number(el.dataset.i) + 1)) document.getElementById('savebtn').focus();
+    }
+  }
+
+  return { start: start, ACT: ACT, onInput: onInput, onKey: onKey, switchClass: switchClass, busy: () => S.syncing > 0 };
+})();
+
+// ======================================================
+// 學生：成績查詢
+// ======================================================
+const STU = (() => {
+  const S = { term: null, tab: 'quiz', data: null };
+
+  const LV = {
+    0: { bg: 'var(--waterT)', liquid: '#A8D3E6', mood: 'calm', mouth: 'M53 110q6 6 12 0' },
+    1: { bg: 'var(--greenT)', liquid: '#B9DAA5', mood: 'calm', mouth: 'M53 110q6 6 12 0' },
+    2: { bg: 'var(--waterT)', liquid: '#A8D3E6', mood: 'calm', mouth: 'M53 111q6 3 12 0' },
+    3: { bg: 'var(--yellowT)', liquid: '#F6D27A', mood: 'smoke', mouth: 'M53 112h12' },
+    4: { bg: 'var(--coralT)', liquid: '#F2A497', mood: 'shake', mouth: 'M53 113q6-5 12 0' },
+    5: { bg: 'var(--coralT)', liquid: '#F2A497', mood: 'boom', mouth: 'M55 112a4 4 0 1 0 8 0a4 4 0 1 0-8 0' }
+  };
+
+  function start() {
+    S.data = BOOT.data;
+    S.term = S.data.currentTerm;
+    render();
+  }
+
+  function termData() { return S.data.terms.find(t => t.name === S.term) || S.data.terms[0]; }
+
+  function parseAlert(text, missing) {
+    const m = String(text || '').match(/Level\s*(\d)/i);
+    if (m) {
+      const parts = text.split('｜').map(s => s.trim());
+      return { level: Math.min(5, Number(m[1])), label: 'Level ' + m[1], title: parts[1] || '', text: parts[2] || '' };
+    }
+    if (missing === 0) return { level: 1, label: '反應完全', title: '作業都交齊了', text: '產率 100%！繼續維持這個配方。' };
+    if (missing <= 2) return { level: 3, label: '出現煙霧', title: '還有 ' + missing + ' 份反應物沒加入', text: '反應進行不完全，記得補交作業。' };
+    if (missing <= 5) return { level: 4, label: '溫度上升', title: '缺交 ' + missing + ' 份作業！', text: '再不補交就要失控了，快點降溫。' };
+    return { level: 5, label: '爆炸臨界', title: '作業幾乎全缺', text: '請立刻找老師啟動搶救程序。' };
+  }
+
+  function flaskSVG(lv) {
+    const L = LV[lv] || LV[1];
+    let top = '';
+    if (L.mood === 'calm') top = '<path class="b1" d="M50 44c-3-4 2-7 4-3c2-4 7-1 4 3l-4 4Z" fill="#F2A497" stroke="#3E3A39" stroke-width="2"/><circle class="b2" cx="66" cy="42" r="4" fill="#FFFCF6" stroke="#3E3A39" stroke-width="2"/><circle class="b3" cx="58" cy="34" r="3" fill="#FFFCF6" stroke="#3E3A39" stroke-width="2"/>';
+    if (L.mood === 'smoke' || L.mood === 'shake') top = '<circle class="smk" cx="52" cy="40" r="9" fill="#E9E2D6" stroke="#3E3A39" stroke-width="2.5"/><circle class="smk d2" cx="64" cy="32" r="11" fill="#E9E2D6" stroke="#3E3A39" stroke-width="2.5"/><circle class="smk d3" cx="56" cy="22" r="8" fill="#E9E2D6" stroke="#3E3A39" stroke-width="2.5"/>';
+    if (L.mood === 'boom') top = '<g class="boom"><path d="M59 6l7 13l14-6l-4 14l15 2l-12 9l9 10l-15-1l-4 12l-10-9l-10 9l-4-12l-15 1l9-10l-12-9l15-2l-4-14l14 6Z" fill="#F6D27A" stroke="#3E3A39" stroke-width="3" stroke-linejoin="round"/></g>';
+    return '<svg width="112" height="128" viewBox="0 0 118 132" aria-hidden="true" style="flex:none">' + top
+      + '<g class="' + (L.mood === 'shake' || L.mood === 'boom' ? 'shake' : '') + '">'
+      + '<path d="M47 50V66L22 108a7 7 0 0 0 6 11H90a7 7 0 0 0 6-11L71 66V50Z" fill="#fff"/>'
+      + '<path d="M33 90H85L96 108a7 7 0 0 1-6 11H28a7 7 0 0 1-6-11Z" fill="' + L.liquid + '"/>'
+      + '<path d="M47 50V66L22 108a7 7 0 0 0 6 11H90a7 7 0 0 0 6-11L71 66V50" fill="none" stroke="#3E3A39" stroke-width="3.5" stroke-linejoin="round"/>'
+      + '<rect x="43" y="44" width="32" height="8" rx="4" fill="#A8D3E6" stroke="#3E3A39" stroke-width="3.5"/>'
+      + '<circle cx="49" cy="104" r="2.4" fill="#3E3A39"/><circle cx="69" cy="104" r="2.4" fill="#3E3A39"/>'
+      + '<path d="' + L.mouth + '" fill="none" stroke="#3E3A39" stroke-width="2.6" stroke-linecap="round"/></g></svg>';
+  }
+
+  function hazard(missing) {
+    if (!missing) return '';
+    let g;
+    if (missing < 3) g = '<path d="M14 5V17" stroke="#3E3A39" stroke-width="4" stroke-linecap="round"/><circle cx="14" cy="23" r="2.4" fill="#3E3A39"/>';
+    else if (missing < 6) g = '<path d="M14 3C18 9 22 12 22 18a8 8 0 0 1-16 0C6 14 9 12 10 8C11 11 12 12 13 12C13 9 13 6 14 3Z" fill="#F2A497" stroke="#3E3A39" stroke-width="2.4" stroke-linejoin="round"/>';
+    else g = '<path d="M14 2l3 7l7-3l-3 7l6 2l-6 3l3 7l-7-3l-3 6l-3-6l-7 3l3-7l-6-3l6-2l-3-7l7 3Z" fill="#F6D27A" stroke="#3E3A39" stroke-width="2.2" stroke-linejoin="round"/>';
+    return '<div class="hazard" role="img" aria-label="缺交警示"><svg width="28" height="28" viewBox="0 0 28 28">' + g + '</svg></div>';
+  }
+
+  const tileColor = s => s >= 90 ? 'var(--green)' : s >= 75 ? 'var(--water)' : s >= 60 ? 'var(--yellow)' : 'var(--coral)';
+
+  function render() {
+    const d = S.data;
+    const t = termData();
+    const hws = t.homeworks || [];
+    const missing = hws.filter(h => h.missing).length;
+    const counted = hws.filter(h => !h.bonus && (h.value || h.missing));
+    const done = counted.filter(h => !h.missing).length;
+    const nums = (t.quizzes || []).filter(q => q.value !== '' && q.value !== '/' && isFinite(Number(q.value))).map(q => Number(q.value));
+    const avg = nums.length ? Math.round(nums.reduce((a, b) => a + b, 0) / nums.length) : '—';
+    const A = parseAlert(t.alert, missing);
+    const L = LV[A.level] || LV[1];
+
+    let h = '<div class="pop" style="padding:16px 18px 4px;display:flex;justify-content:space-between;align-items:center;gap:10px">'
+      + '<div style="min-width:0"><div class="sub">' + esc((BOOT.school ? BOOT.school + '・' : '') + d.className + ' 化學') + '</div>'
+      + '<h1 style="margin:2px 0 0;font-size:26px;font-weight:400">' + esc(d.name) + ' <span style="font-size:17px;color:var(--sub)">' + esc(d.seat) + '</span></h1></div>'
+      + '<div style="display:flex;gap:8px;align-items:center"><button class="btn icon" style="height:44px;width:46px;min-height:44px" data-act="srefresh" aria-label="重新整理">' + ICON.refresh + '</button>'
+      + '<button class="me" data-act="me" aria-label="帳號與換帳號" style="padding:4px"><i>' + esc((d.name || '我').slice(0, 1)) + '</i></button></div></div>';
+
+    if (d.terms.length > 1) {
+      h += '<div class="pills small" role="tablist" aria-label="段考" style="margin:6px 16px 0">' + d.terms.map(x => '<button role="tab" class="pill' + (x.name === S.term ? ' on' : '') + '" data-act="sterm" data-term="' + esc(x.name) + '">' + esc(x.name) + '</button>').join('') + '</div>';
+    }
+
+    if (t.empty) {
+      return $app.innerHTML = h + '<div class="empty">' + esc(t.name) + '還沒有成績資料。</div>';
+    }
+
+    h += '<div class="hero pop" style="background:' + L.bg + '">' + flaskSVG(A.level)
+      + '<div style="flex:1;min-width:0"><span class="lv">' + esc(A.label) + '</span><h2>' + esc(A.title) + '</h2>' + (A.text ? '<p>' + esc(A.text) + '</p>' : '') + '</div>'
+      + hazard(missing) + '</div>';
+
+    h += '<div class="stats">'
+      + '<div class="stat"><div>小考平均</div><div>' + avg + '</div></div>'
+      + '<div class="stat" style="background:' + (missing ? (missing >= 3 ? 'var(--coralT)' : 'var(--yellowT)') : 'var(--greenT)') + '"><div>作業繳交</div><div>' + done + '<span style="font-size:16px"> / ' + counted.length + '</span></div></div>'
+      + '<div class="stat"><div>缺考</div><div>' + (t.absent || 0) + '</div></div></div>';
+
+    h += '<div class="pills" role="tablist" style="margin:12px 16px 0">'
+      + '<button role="tab" class="pill' + (S.tab === 'quiz' ? ' on' : '') + '" data-act="stab" data-tab="quiz">小考</button>'
+      + '<button role="tab" class="pill' + (S.tab === 'hw' ? ' on' : '') + '" data-act="stab" data-tab="hw">作業' + (missing ? '（缺 ' + missing + '）' : '') + '</button></div>';
+
+    if (S.tab === 'quiz') {
+      const qs = t.quizzes || [];
+      h += '<div class="pop" style="padding:14px 16px 28px">';
+      if (!qs.length) h += '<div class="empty">這一段還沒有小考。</div>';
+      else {
+        h += '<div class="tiles">';
+        let prev = null;
+        qs.forEach((q, i) => {
+          const v = q.value;
+          if (v === '/') { h += '<div class="tile lost"><div class="tn"><span>' + (i + 1) + '</span></div><div class="tv">遺失</div><div class="tl">' + esc(q.name) + '</div></div>'; return; }
+          if (v === '' || !isFinite(Number(v))) { h += '<div class="tile none"><div class="tn"><span>' + (i + 1) + '</span></div><div class="tv">' + (v ? esc(v) : '—') + '</div><div class="tl">' + esc(q.name) + '</div></div>'; return; }
+          const n = Number(v);
+          const tr = prev === null ? '' : (n > prev ? '▲' : n < prev ? '▼' : '');
+          prev = n;
+          h += '<div class="tile" style="background:' + tileColor(n) + '"><div class="tn"><span>' + (i + 1) + '</span><span aria-label="' + (tr === '▲' ? '進步' : tr === '▼' ? '退步' : '') + '">' + tr + '</span></div><div class="tv">' + esc(v) + '</div><div class="tl">' + esc(q.name) + '</div></div>';
+        });
+        h += '</div><div class="keys"><span>試紙色：</span><span class="k" style="background:var(--coral)">&lt;60</span><span class="k" style="background:var(--yellow)">60+</span><span class="k" style="background:var(--water)">75+</span><span class="k" style="background:var(--green)">90+</span><span>／遺失＝缺考</span></div>';
+      }
+      h += '</div>';
+    } else {
+      h += '<div class="pop" style="padding:14px 16px 28px;display:flex;flex-direction:column;gap:10px">';
+      if (!hws.length) h += '<div class="empty">這一段還沒有作業。</div>';
+      hws.forEach(x => {
+        let label, bg;
+        if (x.missing) { label = '缺交 ！'; bg = 'var(--coral)'; }
+        else if (x.bonus) { label = x.value ? '催化劑 ' + x.value : '加分作業'; bg = x.value ? 'var(--yellow)' : '#fff'; }
+        else if (x.value) { label = x.value; bg = 'var(--green)'; }
+        else { label = '尚未登記'; bg = '#fff'; }
+        h += '<div class="hwrow"><div style="font-size:17px">' + esc(x.name) + '</div><span class="chip" style="background:' + bg + '">' + esc(label) + '</span></div>';
+      });
+      h += '</div>';
+    }
+    $app.innerHTML = h;
+  }
+
+  const ACT = {
+    sterm: d => { S.term = d.term; render(); },
+    stab: d => { S.tab = d.tab; render(); },
+    srefresh: () => {
+      toast('重新滴定中…');
+      api('myScores').then(d => { S.data = d; render(); toast('已更新成最新成績'); })
+        .catch(e => toast('反應中斷：' + e.message, { bad: true }));
+    }
+  };
+  return { start: start, ACT: ACT };
+})();
+
+// ======================================================
+// 共用事件
+// ======================================================
+const COMMON = {
+  me: () => showMe(),
+  switch: () => switchAccount(),
+  mclose: () => closeModal()
+};
+
+document.addEventListener('click', ev => {
+  const b = ev.target.closest('[data-act]');
+  if (!b || b.disabled) return;
+  const k = b.dataset.act;
+  const fn = COMMON[k] || H.ACT[k] || STU.ACT[k];
+  if (fn) { ev.preventDefault(); fn(b.dataset); }
+});
+document.addEventListener('change', ev => { if (ev.target.dataset.change === 'class') H.switchClass(ev.target.value); });
+document.addEventListener('input', ev => H.onInput(ev.target));
+document.addEventListener('keydown', ev => {
+  H.onKey(ev);
+  if (ev.key === 'Escape' && $layer.innerHTML && !document.getElementById('gbtn2')) closeModal();
+});
+window.addEventListener('beforeunload', ev => { if (H.busy()) { ev.preventDefault(); ev.returnValue = ''; } });
+
+if (CONF.title) document.title = CONF.title;
+boot();
+</script>
+</body>
+</html>
