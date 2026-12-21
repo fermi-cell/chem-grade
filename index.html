@@ -40,6 +40,10 @@ input:focus,button:focus-visible,select:focus-visible,a:focus-visible{outline:3p
 .pills.small .pill{height:38px;font-size:15px;border-width:2px}
 .pills.small .pill.on{background:var(--water)}
 .clsel{height:40px;border:3px solid var(--ink);border-radius:12px;background:#fff;padding:0 12px;font-size:15px}
+.pickers{display:flex;gap:8px;margin-top:8px}
+.pickers label{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;font-size:13px;color:var(--sub)}
+.pickers .clsel{width:100%;min-width:0;color:var(--ink)}
+.archived{margin-top:8px;padding:8px 12px;border:2px dashed var(--ink);border-radius:12px;background:var(--waterT);font-size:14px;display:flex;gap:6px;align-items:center}
 
 /* 卡片 */
 .list{padding:16px 16px 120px;display:flex;flex-direction:column;gap:14px}
@@ -403,11 +407,40 @@ function showMe() {
 }
 
 // ======================================================
+// 學期＋班級兩個下拉（老師、小老師、學生共用）
+// 班級代碼「學期-班級」（例 115-1-206）；沒有學期的（例 999 測試班）歸在「其他」
+// ======================================================
+const semText = sem => sem ? sem + ' 學期' : '其他';
+function semList(classes) {
+  const out = [];
+  (classes || []).forEach(c => { if (!out.includes(c.sem || '')) out.push(c.sem || ''); });
+  return out;
+}
+/** 換學期時要開哪一班：同班號優先，其次啟用中的班，再來第一班 */
+function classInSem(classes, sem, curName) {
+  const list = (classes || []).filter(c => (c.sem || '') === sem);
+  return list.find(c => c.name === curName && !c.archived) || list.find(c => !c.archived) || list[0] || null;
+}
+function pickersHTML(classes, code, prefix) {
+  if (!classes || !classes.length) return '';
+  const cur = classes.find(c => c.code === code) || classes[0];
+  const sem = cur.sem || '';
+  const sems = semList(classes);
+  const inSem = classes.filter(c => (c.sem || '') === sem);
+  return '<div class="pickers">'
+    + '<label>學期<select class="clsel" data-change="' + prefix + 'sem">' + sems.map(x => '<option value="' + esc(x) + '"' + (x === sem ? ' selected' : '') + '>' + esc(semText(x)) + '</option>').join('') + '</select></label>'
+    + '<label>班級<select class="clsel" data-change="' + prefix + 'cls">' + inSem.map(c => '<option value="' + esc(c.code) + '"' + (c.code === cur.code ? ' selected' : '') + '>' + esc(c.name) + (c.archived ? '（封存）' : '') + '</option>').join('') + '</select></label>'
+    + '</div>';
+}
+const archivedNote = () => '<div class="archived" role="note">' + ICON.lock + '這是已封存（停用）的班，只能查看</div>';
+
+// ======================================================
 // 小老師／老師：小考登記
 // ======================================================
 const H = (() => {
   const S = { screen: 'home', code: null, data: null, cache: {}, term: null, edit: null, syncing: 0, syncError: false };
   const isTeacher = () => BOOT.user && BOOT.user.role === 'teacher';
+  const ro = () => !!(S.data && S.data.archived);
   const termData = () => S.data.terms.find(t => t.name === S.term) || S.data.terms[0];
   const filledOf = (q, students) => students.filter(s => !s.test && (q.scores[s.seat] || '') !== '').length;
 
@@ -436,14 +469,14 @@ const H = (() => {
     const syncCls = S.syncError ? 'sync bad' : (S.syncing ? 'sync busy' : 'sync');
     const syncText = S.syncError ? '有資料還沒同步' : (S.syncing ? '同步中…' : '已同步');
     return '<div class="top"><div class="toprow">' + TH().logo()
-      + '<div style="flex:1;min-width:0"><div class="sub">' + esc(S.data.name) + ' 化學</div><h1>小考登記</h1></div>'
+      + '<div style="flex:1;min-width:0"><div class="sub">' + esc((S.data.sem ? S.data.sem + ' ・ ' : '') + S.data.name) + ' 化學</div><h1>' + (ro() ? '小考紀錄' : '小考登記') + '</h1></div>'
       + meChip(isTeacher() ? '老師' : '小老師') + '</div>'
       + '<div class="toprow" style="justify-content:space-between">'
       + '<div class="' + syncCls + '" role="status"><b></b>' + syncText + '</div>'
       + '<div style="display:flex;gap:8px;align-items:center;margin-top:6px">'
-      + (classes.length > 1 ? '<label class="sr" for="clsel">班級</label><select id="clsel" class="clsel" data-change="class">' + classes.map(c => '<option value="' + esc(c.code) + '"' + (c.code === S.code ? ' selected' : '') + '>' + esc(c.name) + '</option>').join('') + '</select>' : '')
       + (isTeacher() ? '' : '<button class="btn w" style="min-height:40px;height:40px;padding:0 12px;font-size:15px" data-act="mine">我的成績</button>') + '<button class="btn icon" style="min-height:40px;height:40px;width:44px" data-act="refresh" aria-label="重新整理">' + ICON.refresh + '</button>'
       + '</div></div>'
+      + pickersHTML(classes, S.code, 'h') + (ro() ? archivedNote() : '')
       + '<div class="pills small" role="tablist" aria-label="段考">' + S.data.terms.map(t => '<button role="tab" class="pill' + (t.name === S.term ? ' on' : '') + '" data-act="term" data-term="' + esc(t.name) + '">' + esc(t.name) + '</button>').join('') + '</div>'
       + '<div class="pills" role="tablist">'
       + '<button role="tab" class="pill' + (S.screen === 'home' ? ' on' : '') + '" data-act="go" data-to="home">小考清單</button>'
@@ -458,7 +491,7 @@ const H = (() => {
     let h = topBar() + '<div class="list pop">';
     if (t.missing) h += '<div class="empty">整合表裡找不到「' + esc(t.name) + '」分頁，請老師檢查。</div>';
     else if (!total) h += '<div class="empty">這一段還沒有學生名單。<br>請老師在名單分頁貼上學生，再執行「同步名單」。</div>';
-    else if (!qs.length) h += '<div class="empty">' + esc(t.name) + '還沒有小考，<br>按下方「新增小考」配製第一瓶溶液吧！</div>';
+    else if (!qs.length) h += '<div class="empty">' + esc(t.name) + (ro() ? '沒有小考紀錄。' : '還沒有小考，<br>按下方「新增小考」配製第一瓶溶液吧！') + '</div>';
 
     qs.forEach(q => {
       const f = filledOf(q, t.students);
@@ -471,7 +504,7 @@ const H = (() => {
       else if (done) { chip = TH().chipDone; chipBg = 'var(--green)'; }
       else { chip = typeof TH().chipPart === 'function' ? TH().chipPart(f, total) : TH().chipPart; chipBg = 'var(--yellow)'; }
       const label = f === 0 ? '開始登記' : (done ? '查看／修改' : '繼續登記');
-      const canEdit = !q.locked || isTeacher();
+      const canEdit = !ro() && (!q.locked || isTeacher());
       const dis = q.pending ? ' disabled' : '';
 
       h += '<div class="card"><div class="cardhead"><div><h2>' + esc(q.name) + '</h2>'
@@ -479,6 +512,7 @@ const H = (() => {
         + '<span class="chip" style="background:' + chipBg + '">' + chip + '</span></div>'
         + (TH().bar ? TH().bar(f, total, done) : '<div class="bar"><i style="width:' + pct + '%;background:' + (done ? 'var(--green)' : 'var(--yellow)') + '"></i></div>') + '<div class="acts">';
       if (q.failed) h += '<button class="btn grow c" data-act="retry" data-id="' + esc(q.id) + '">重新加熱（再傳一次）</button>';
+      else if (ro()) h += '<div class="sealed">' + ICON.lock + '已封存，只能查看</div>';
       else if (!canEdit) h += '<div class="sealed">' + ICON.lock + TH().sealText + '</div>';
       else {
         h += '<button class="btn grow w" data-act="open" data-id="' + esc(q.id) + '"' + dis + '>' + label + '</button>';
@@ -487,20 +521,20 @@ const H = (() => {
       }
       h += '</div></div>';
     });
-    if (S.data.trash.length) h += '<button class="linkbtn" data-act="go" data-to="trash">廢液回收桶（' + S.data.trash.length + '）</button>';
+    if (!ro() && S.data.trash.length) h += '<button class="linkbtn" data-act="go" data-to="trash">廢液回收桶（' + S.data.trash.length + '）</button>';
     h += '</div>';
-    if (!t.missing && total) h += '<button class="fab" data-act="new">' + ICON.plus + '新增小考</button>';
+    if (!ro() && !t.missing && total) h += '<button class="fab" data-act="new">' + ICON.plus + '新增小考</button>';
     return h;
   }
 
   function tableView() {
     const t = termData();
     const qs = t.quizzes.slice().sort((a, b) => a.col - b.col);
-    let h = topBar() + '<div class="pop"><div class="legend"><span><span class="sw"></span> 未登記</span><span>/ 缺考</span><span>點小考名稱可以修改</span></div>';
+    let h = topBar() + '<div class="pop"><div class="legend"><span><span class="sw"></span> 未登記</span><span>/ 缺考</span>' + (ro() ? '' : '<span>點小考名稱可以修改</span>') + '</div>';
     if (!qs.length) return h + '<div class="empty">' + esc(t.name) + '還沒有小考。</div></div>';
     h += '<div class="tbox"><table class="t"><thead><tr><th scope="col">座號 姓名</th>';
     qs.forEach(q => {
-      const can = (!q.locked || isTeacher()) && !q.pending && !q.failed && !q.tmp;
+      const can = !ro() && (!q.locked || isTeacher()) && !q.pending && !q.failed && !q.tmp;
       h += '<th scope="col">' + (can ? '<button data-act="open" data-id="' + esc(q.id) + '">' + esc(q.name) + '</button>' : esc(q.name) + (q.locked ? '（封）' : '')) + '</th>';
     });
     h += '</tr></thead><tbody>';
@@ -543,7 +577,7 @@ const H = (() => {
   function openEntry(id) {
     const t = termData();
     const q = id ? t.quizzes.find(x => x.id === id) : null;
-    if (q && q.locked && !isTeacher()) return;
+    if (ro() || (q && q.locked && !isTeacher())) return;
     const orig = q ? Object.assign({}, q.scores) : {};
     const count = t.quizzes.filter(x => /^小考\s*\d+$/.test(x.name)).length;
     S.edit = { id: q ? q.id : null, name: q ? q.name : '小考 ' + (count + 1), origName: q ? q.name : '', date: q ? (q.date || today()) : today(), orig: orig, draft: Object.assign({}, orig), students: t.students.slice() };
@@ -779,6 +813,11 @@ const H = (() => {
       .catch(e => { $app.innerHTML = msgHTML(ICON.bottle('#F6D27A', '!'), '反應中斷', e.message); });
   }
 
+  function switchSem(sem) {
+    const c = classInSem(BOOT.user.classes, sem, S.data && S.data.name);
+    if (c && c.code !== S.code) switchClass(c.code); else render();
+  }
+
   // ---------- 事件 ----------
   const ACT = {
     go: d => { S.screen = d.to; render(); window.scrollTo(0, 0); },
@@ -829,14 +868,14 @@ const H = (() => {
     }
   }
 
-  return { start: start, home: () => { S.screen = 'home'; if (S.data && S.data.theme) setTheme(S.data.theme); render(); }, ACT: ACT, onInput: onInput, onKey: onKey, switchClass: switchClass, busy: () => S.syncing > 0 };
+  return { start: start, home: () => { S.screen = 'home'; if (S.data && S.data.theme) setTheme(S.data.theme); render(); }, ACT: ACT, onInput: onInput, onKey: onKey, switchClass: switchClass, switchSem: switchSem, busy: () => S.syncing > 0 };
 })();
 
 // ======================================================
 // 學生：成績查詢
 // ======================================================
 const STU = (() => {
-  const S = { term: null, tab: 'quiz', data: null };
+  const S = { term: null, tab: 'quiz', data: null, cache: {} };
 
   const LV = {
     0: { bg: 'var(--waterT)', liquid: '#A8D3E6', mood: 'calm', mouth: 'M53 110q6 6 12 0' },
@@ -850,7 +889,29 @@ const STU = (() => {
   function start() {
     S.data = BOOT.data; if (S.data && S.data.theme) setTheme(S.data.theme);
     S.term = S.data.currentTerm;
+    S.cache = {}; S.cache[S.data.code] = S.data;
     render();
+  }
+
+  function show(d, keepTerm) {
+    S.cache = S.cache || {};
+    S.cache[d.code] = d;
+    const term = S.term;
+    S.data = d; if (d.theme) setTheme(d.theme);
+    S.term = keepTerm && d.terms.some(t => t.name === term) ? term : d.currentTerm;
+    render();
+  }
+
+  function switchClass(code) {
+    if (S.cache && S.cache[code]) { show(S.cache[code]); return; }
+    $app.innerHTML = '<div class="list"><div class="skel"></div><div class="skel"></div></div>';
+    api('myScores', { code: code }).then(d => { show(d); window.scrollTo(0, 0); })
+      .catch(e => { toast('讀不到這班的成績：' + e.message, { bad: true }); render(); });
+  }
+
+  function switchSem(sem) {
+    const c = classInSem(S.data.classes, sem, S.data.className);
+    if (c && c.code !== S.data.code) switchClass(c.code); else render();
   }
 
   function termData() { return S.data.terms.find(t => t.name === S.term) || S.data.terms[0]; }
@@ -907,10 +968,12 @@ const STU = (() => {
     const L = LV[A.level] || LV[1];
 
     let h = '<div class="pop" style="padding:16px 18px 4px;display:flex;justify-content:space-between;align-items:center;gap:10px">'
-      + '<div style="min-width:0"><div class="sub">' + esc((BOOT.school ? BOOT.school + '・' : '') + d.className + ' 化學') + '</div>'
+      + '<div style="min-width:0"><div class="sub">' + esc((BOOT.school ? BOOT.school + '・' : '') + (d.sem ? d.sem + ' ・ ' : '') + d.className + ' 化學') + '</div>'
       + '<h1 style="margin:2px 0 0;font-size:26px;font-weight:400">' + esc(d.name) + ' <span style="font-size:17px;color:var(--sub)">' + esc(d.seat) + '</span></h1></div>'
       + '<div style="display:flex;gap:8px;align-items:center">' + (S.back ? '<button class="btn y" style="height:44px;min-height:44px;padding:0 12px;font-size:15px" data-act="sback">回登記</button>' : '') + '<button class="btn icon" style="height:44px;width:46px;min-height:44px" data-act="srefresh" aria-label="重新整理">' + ICON.refresh + '</button>'
       + '<button class="me" data-act="me" aria-label="帳號與換帳號" style="padding:4px"><i>' + esc((d.name || '我').slice(0, 1)) + '</i></button></div></div>';
+
+    if (d.classes && d.classes.length) h += '<div style="margin:0 16px">' + pickersHTML(d.classes, d.code, 's') + (d.archived ? archivedNote() : '') + '</div>';
 
     if (d.terms.length > 1) {
       h += '<div class="pills small" role="tablist" aria-label="段考" style="margin:6px 16px 0">' + d.terms.map(x => '<button role="tab" class="pill' + (x.name === S.term ? ' on' : '') + '" data-act="sterm" data-term="' + esc(x.name) + '">' + esc(x.name) + '</button>').join('') + '</div>';
@@ -973,11 +1036,11 @@ const STU = (() => {
     stab: d => { S.tab = d.tab; render(); }, sback: () => { S.back = false; H.home(); window.scrollTo(0, 0); },
     srefresh: () => {
       toast('重新滴定中…');
-      api('myScores').then(d => { S.data = d; render(); toast('已更新成最新成績'); })
+      api('myScores', { code: S.data.code }).then(d => { show(d, true); toast('已更新成最新成績'); })
         .catch(e => toast('反應中斷：' + e.message, { bad: true }));
     }
   };
-  return { start: start, ACT: ACT, showMine: d => { S.data = d; if (d.theme) setTheme(d.theme); S.term = d.currentTerm; S.back = true; window.scrollTo(0, 0); render(); } };
+  return { start: start, ACT: ACT, switchClass: switchClass, switchSem: switchSem, showMine: d => { S.back = true; S.cache = {}; S.term = null; window.scrollTo(0, 0); show(d); } };
 })();
 
 // ======================================================
@@ -996,7 +1059,13 @@ document.addEventListener('click', ev => {
   const fn = COMMON[k] || H.ACT[k] || STU.ACT[k];
   if (fn) { ev.preventDefault(); fn(b.dataset); }
 });
-document.addEventListener('change', ev => { if (ev.target.dataset.change === 'class') H.switchClass(ev.target.value); });
+document.addEventListener('change', ev => {
+  const k = ev.target.dataset.change, v = ev.target.value;
+  if (k === 'hcls') H.switchClass(v);
+  else if (k === 'hsem') H.switchSem(v);
+  else if (k === 'scls') STU.switchClass(v);
+  else if (k === 'ssem') STU.switchSem(v);
+});
 document.addEventListener('input', ev => H.onInput(ev.target));
 document.addEventListener('keydown', ev => {
   H.onKey(ev);
