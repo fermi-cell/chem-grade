@@ -193,7 +193,7 @@ const store = {
   set(k,v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} },
   del(k){ try { localStorage.removeItem(k); } catch(e){} }
 };
-const isBad = v => { v = String(v == null ? '' : v).trim(); if (v === '' || v === '/') return false; const n = Number(v); return !(isFinite(n) && n >= 0 && n <= 100); };
+const isBad = v => String(v == null ? '' : v).trim().length > 10;
 const today = () => { const d = new Date(); return String(d.getMonth()+1).padStart(2,'0') + '/' + String(d.getDate()).padStart(2,'0'); };
 
 const ICON = {
@@ -568,7 +568,7 @@ const H = (() => {
       h += '<div class="row"><span class="seat">' + esc(s.seat) + '</span><label for="in-' + i + '">' + esc(s.name) + '</label>'
         + '<input id="in-' + i + '" class="score" data-i="' + i + '" inputmode="decimal" enterkeyhint="next" autocomplete="off" placeholder="分數" value="' + esc(e.draft[s.seat] || '') + '">'
         + '<button class="absbtn" data-act="absent" data-i="' + i + '" aria-pressed="false">缺考</button></div>'
-        + '<div class="err" id="err-' + i + '" hidden>超出量程！只能填 0～100，缺考請按「缺考」</div>';
+        + '<div class="err" id="err-' + i + '" hidden>太長了！最多 10 個字，缺考請按「缺考」</div>';
     });
     h += '</div><div class="foot"><button class="btn" style="width:100px" data-act="cancel">取消</button><button class="btn grow c" id="savebtn" data-act="save"></button></div>';
     $app.innerHTML = h;
@@ -601,7 +601,7 @@ const H = (() => {
     const sb = document.getElementById('savebtn');
     const nameOk = e.name.trim() !== '';
     sb.disabled = bad || !nameOk;
-    sb.textContent = bad ? '有分數超出量程' : !nameOk ? '請輸入小考名稱' : left ? '先儲存（還有 ' + left + ' 人未填）' : '儲存';
+    sb.textContent = bad ? '有分數太長了' : !nameOk ? '請輸入小考名稱' : left ? '先儲存（還有 ' + left + ' 人未填）' : '儲存';
   }
 
   const saveDraft = () => store.set(draftKey(S.edit.id), { draft: S.edit.draft, name: S.edit.name, at: Date.now() });
