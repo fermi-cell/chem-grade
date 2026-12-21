@@ -1335,7 +1335,8 @@ const H = (() => {
     const bad = e.students.some(s => isBad(e.draft[s.seat]));
     const p = document.getElementById('prog');
     p.className = 'prog' + (left ? '' : ' done');
-    p.innerHTML = left ? '<span>還有 ' + left + ' 支試管沒加樣品（' + filled + '/' + total + '）</span><button data-act="jump">跳到未填</button>' : '<span>全部樣品就位！</span>';
+    const PW = ({ titration: ['個錐形瓶還沒滴定', '全部滴到終點！'], spectrum: ['個電子還沒躍遷', '全部發光！'], battery: ['顆電池還沒充電', '全部充飽！'], bond: ['個原子還沒鍵結', '晶格完成！'], weakacid: ['格試紙還沒變色', '全部到當量點！'], rate: ['個分子還沒碰撞', '全部生成產物！'], matter: ['個樣品還沒分類', '全部分好類！'], atom: ['個原子還沒建模', '模型都完成！'], gas: ['顆氣球還沒充氣', '全部充飽！'], precip: ['支試管還沒加試劑', '全部沉澱完全！'], orbital: ['個電子還沒填入', '軌域填滿！'], equil: ['個反應還沒平衡', '全部達成平衡！'], electro: ['組電極還沒通電', '全部電解完成！'], activity: ['片金屬還沒放入', '全部置換完成！'], complex: ['個銅離子還沒配位', '全部變深藍！'], organic: ['個燒瓶還沒加熱', '全部酯化完成！'], plain: ['位同學還沒填', '全部填好了！'] })[CUR_THEME] || ['位同學還沒填', '全部填好了！'];
+    p.innerHTML = left ? '<span>還有 ' + left + ' ' + PW[0] + '（' + filled + '/' + total + '）</span><button data-act="jump">跳到未填</button>' : '<span>' + PW[1] + '</span>';
     const sb = document.getElementById('savebtn');
     const nameOk = e.name.trim() !== '';
     sb.disabled = bad || !nameOk;
@@ -1402,7 +1403,7 @@ const H = (() => {
         if (i >= 0) t.quizzes[i] = r.quiz; else t.quizzes.push(r.quiz);
       }
       if (r.conflicts && r.conflicts.length) showConflicts(r.quiz, r.conflicts);
-      else toast('樣品已封存「' + r.quiz.name + '」');
+      else toast('已儲存「' + r.quiz.name + '」');
       rerender();
     }).catch(e => {
       S.syncing--;
