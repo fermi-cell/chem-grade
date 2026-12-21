@@ -581,7 +581,7 @@ const TILE_ICONS2 = (() => {
   const ph = v => { for (let i = 1; i < WP.length; i++) { const a = WP[i - 1], c = WP[i]; if (v <= c[0]) return a[1] + (c[1] - a[1]) * (v - a[0]) / (c[0] - a[0]); } return 12.2; };
   const wx = v => (4 + v / 130 * 32).toFixed(1), wy = p => (26 - p / 14 * 24).toFixed(1);
   T.weakacid = s => { const b = B(s), k = '#3B3340', v = [0, 50, 97, 100][b];
-    return SV('<path d="M' + WP.map(q => wx(q[0]) + ' ' + wy(q[1])).join(' L') + '" fill="none" stroke="' + k + '" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>' + C(wx(v), wy(ph(v)), 3.8, b === 3 ? '#F7B6D0' : '#FFFFFF', k, 2)); };
+    return SV('<path d="M' + WP.map(q => wx(q[0]) + ' ' + wy(q[1])).join(' L') + '" fill="none" stroke="' + k + '" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>' + C(wx(v), wy(ph(v)), 3, b === 3 ? '#F7B6D0' : '#FFFFFF', k, 1.6)); };
 
   // 反應速率：能量圖，球在 反應物 / 爬坡中 / 過渡態 / 產物
   const E = x => { const sm = t => t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t); return 0.55 - 0.35 * sm((x - 0.3) / 0.4) + 0.6 * Math.exp(-Math.pow((x - 0.5) / 0.13, 2)); };
