@@ -394,7 +394,141 @@ const NEW_THEMES = {};
       : flask('', lv, '<rect x="76" y="8" width="16" height="24" rx="3" fill="#FFFFFF" stroke="' + ink + '" stroke-width="2"/><text x="84" y="24" text-anchor="middle" font-size="8" fill="' + ink + '">H₂SO₄</text><path d="M72 6 L96 34" stroke="#E07A5F" stroke-width="3" stroke-linecap="round"/>')
   };
 })();
-Object.assign(THEMES, NEW_THEMES); document.head.insertAdjacentHTML('beforeend', '<style>@keyframes txFall{0%{transform:translateY(0);opacity:1}100%{transform:translateY(30px);opacity:0}}.tx-fall{animation:txFall 1.4s ease-in infinite}@keyframes txShoot{0%{transform:translateX(0);opacity:1}90%{opacity:1}100%{transform:translateX(205px);opacity:0}}.tx-shoot{animation:txShoot 2.4s linear infinite}@keyframes txBounce{0%{transform:translate(0,0);opacity:1}45%{transform:translate(82px,0)}100%{transform:translate(0,46px);opacity:0}}.tx-bounce{animation:txBounce 2.4s linear .6s infinite}@keyframes txZig{0%,100%{transform:translate(0,0)}25%{transform:translate(18px,-14px)}50%{transform:translate(-12px,12px)}75%{transform:translate(12px,16px)}}.tx-zig{animation:txZig 1.8s ease-in-out infinite}@keyframes txNeedle{from{transform:rotate(-30deg)}to{transform:rotate(25deg)}}.tx-needle{transform-origin:222px 80px;animation:txNeedle 1.4s ease-in-out infinite alternate}@keyframes txFlake{0%{transform:translate(0,0) rotate(0);opacity:0}15%{opacity:1}100%{transform:translate(6px,84px) rotate(160deg);opacity:.2}}.tx-flake{transform-box:fill-box;animation:txFlake 2.6s ease-in infinite}@keyframes txPop{0%,10%{opacity:0}25%,85%{opacity:1}100%{opacity:0}}.tx-pop{animation:txPop 4s linear infinite}@keyframes txBrown{to{fill:#DDA273}}.tx-brown{animation:txBrown 2.6s ease-in-out infinite alternate}@keyframes txPale{to{fill:#E2BC94}}.tx-pale{animation:txPale 2.6s ease-in-out infinite alternate-reverse}@keyframes txGlow{0%,100%{opacity:.35}50%{opacity:1}}.tx-glow{animation:txGlow 1.8s ease-in-out infinite}@keyframes txFlow{from{stroke-dashoffset:20}to{stroke-dashoffset:0}}.tx-th-flow2{animation:txFlow .8s linear infinite}@keyframes txBub{0%{transform:translateY(0);opacity:1}100%{transform:translateY(-40px);opacity:0}}.tx-bub{animation:txBub 1.6s ease-out infinite}@keyframes txGrow{0%{opacity:.15}100%{opacity:1}}.tx-grow{animation:txGrow 3.5s ease-in infinite alternate}@keyframes txCu{to{fill:#CFE3F2}}.tx-cu{animation:txCu 3.5s ease-in infinite alternate}@keyframes txBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}.tx-bob{animation:txBob 2.2s ease-in-out infinite}@keyframes txWaft{0%{transform:translate(0,4px);opacity:0}40%{opacity:1}100%{transform:translate(8px,-8px);opacity:0}}.tx-waft{animation:txWaft 2.4s ease-out infinite}.tx-d1{animation-delay:.3s}.tx-d2{animation-delay:.6s}.tx-d3{animation-delay:.9s}.tx-d4{animation-delay:1.2s}.tx-d5{animation-delay:1.5s}.tx-d6{animation-delay:1.8s}.tx-d7{animation-delay:2.1s}.tx-d8{animation-delay:2.4s}.tx-d9{animation-delay:2.7s}@media (prefers-reduced-motion: reduce){.tx-fall,.tx-shoot,.tx-bounce,.tx-zig,.tx-needle,.tx-flake,.tx-pop,.tx-brown,.tx-pale,.tx-glow,.tx-th-flow2,.tx-bub,.tx-grow,.tx-cu,.tx-bob,.tx-waft{animation:none}}</style>'); }
+// ---------- 11 一般（非化學） ----------
+(() => {
+  const ink = '#2E3440';
+  const ring = (pct, col) => { const r = 34, c = 2 * Math.PI * r; return '<circle cx="52" cy="54" r="' + r + '" fill="none" stroke="#E7E5DF" stroke-width="10"/><circle cx="52" cy="54" r="' + r + '" fill="none" stroke="' + col + '" stroke-width="10" stroke-linecap="round" stroke-dasharray="' + (c * pct).toFixed(1) + ' ' + c.toFixed(1) + '" transform="rotate(-90 52 54)"/>'; };
+  NEW_THEMES.plain = {
+    name: '一般（非化學）', idea: '乾淨的筆記本風格：完成度圓環＋小表情，用語都是日常的「很棒、穩定、加油」，任何科目都能用',
+    vars: { '--ink': ink, '--paper': '#FAFAF7', '--sub': '#5E6470', '--line': '#E4E2DC', '--coral': '#F4A6A0', '--yellow': '#F5D27A', '--water': '#A7C7E7', '--green': '#B5D8A6', '--coralT': '#FCE4E2', '--yellowT': '#FDF3D6', '--waterT': '#E7F0F9', '--greenT': '#EBF5E6' },
+    splashTitle: '送出中…', splashText: '你的資料正乘著紙飛機飛過來',
+    splashIcon: () => '<svg width="260" height="180" viewBox="0 0 260 180" aria-hidden="true"><path d="M20 140 Q90 40 160 90 T250 40" fill="none" stroke="#C9C6BE" stroke-width="2.5" stroke-dasharray="6 7"/><g class="tx-fly" style="transform:translate(140px,80px) rotate(10deg)"><path d="M0 0 L34 -14 L20 8 Z" fill="#FFFFFF" stroke="' + ink + '" stroke-width="2.5" stroke-linejoin="round"/><path d="M0 0 L20 8 L14 18 Z" fill="#A7C7E7" stroke="' + ink + '" stroke-width="2.5" stroke-linejoin="round"/></g><circle cx="40" cy="40" r="12" fill="#F5D27A" opacity=".7"/><path d="M180 150 q10 -12 20 0 q10 -12 20 0" fill="none" stroke="#B5D8A6" stroke-width="3" stroke-linecap="round"/></svg>',
+    logo: () => '<svg width="56" height="56" viewBox="0 0 44 44" aria-hidden="true"><rect x="9" y="5" width="26" height="34" rx="4" fill="#FFFFFF" stroke="' + ink + '" stroke-width="2.5"/><path d="M15 15 H29 M15 22 H29 M15 29 H24" stroke="' + ink + '" stroke-width="2" stroke-linecap="round"/><path d="M26 30 l3 3 l6 -7" fill="none" stroke="#6FB35E" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    chipPart: '登記中', chipDone: '已完成', chipSeal: '已鎖定', sealText: '老師已鎖定，不能再修改', lost: '缺考', legend: '等級：', lostLegend: '',
+    tags: ['需補強', '加油', '穩定', '很棒'],
+    auto: AUTO([['很棒', '每一份都按時完成，繼續保持！'], ['還不錯', '補交這幾份就全部完成了。'], ['要加油', '缺的有點多了，記得找時間補交。'], ['需要幫忙', '作業幾乎都沒交，請盡快找老師聊聊。']]),
+    hero: lv => { const p = lv <= 1 ? 1 : lv === 2 ? 0.9 : lv === 3 ? 0.75 : lv === 4 ? 0.45 : 0.15; const col = lv <= 2 ? '#8CC77A' : lv === 3 ? '#F0C24F' : '#EE8B80'; return SVG(104, 112, ring(p, col) + '<g class="' + (lv >= 4 ? 'shake' : '') + '">' + FACE(52, 56, MOOD(lv), ink) + '</g>' + (lv === 1 ? STAR(88, 16, ink) : '')); }
+  };
+})();
+// ---------- 一般：成績方塊小圖示（種子 → 發芽 → 長葉 → 開花） ----------
+NEW_THEMES.plain.tileIcon = s => {
+  const ink = '#2E3440', b = s >= 90 ? 3 : s >= 75 ? 2 : s >= 60 ? 1 : 0, lf = '#8CC77A';
+  const leaf = (x, y, r) => '<ellipse cx="' + x + '" cy="' + y + '" rx="2.6" ry="1.3" fill="' + lf + '" stroke="' + ink + '" stroke-width=".8" transform="rotate(' + r + ' ' + x + ' ' + y + ')"/>';
+  let p = '';
+  if (b === 0) p = '<ellipse cx="32" cy="15.6" rx="1.6" ry="1.1" fill="#A0703F" stroke="' + ink + '" stroke-width=".7"/>';
+  if (b === 1) p = '<path d="M32 16 V12" stroke="' + ink + '" stroke-width="1.1"/>' + leaf(29.8, 11.6, -25) + leaf(34.2, 11.6, 25);
+  if (b >= 2) p = '<path d="M32 16 V' + (b === 3 ? 6 : 7) + '" stroke="' + ink + '" stroke-width="1.1"/>' + leaf(29.8, 13.2, -25) + leaf(34.2, 11.8, 25) + leaf(29.8, 9.6, -25) + (b === 2 ? leaf(34.2, 8, 25) : '');
+  if (b === 3) p += [0, 72, 144, 216, 288].map(a => '<circle cx="' + (32 + 2.2 * Math.sin(a * Math.PI / 180)).toFixed(1) + '" cy="' + (4.4 - 2.2 * Math.cos(a * Math.PI / 180)).toFixed(1) + '" r="1.5" fill="#F4A6A0"/>').join('') + '<circle cx="32" cy="4.4" r="1.2" fill="#F5D27A"/>';
+  return '<svg width="64" height="22" viewBox="0 0 64 22" aria-hidden="true" style="display:block;margin:2px auto 0">' + p + '<path d="M26.5 16 H37.5 L36.2 21.4 H27.8 Z" fill="#D9A27A" stroke="' + ink + '" stroke-width="1.2" stroke-linejoin="round"/></svg>';
+};
+// 成績方塊小圖示：14 個化學主題（bond、rate 已有自己的圖示）
+// 分數分 4 段：<60、60+、75+、90+，對應各主題的 tags 順序
+const TILE_ICONS = (() => {
+  const SV = inner => '<svg width="64" height="22" viewBox="0 0 64 22" aria-hidden="true" style="display:block;margin:2px auto 0">' + inner + '</svg>';
+  const B = s => s >= 90 ? 3 : s >= 75 ? 2 : s >= 60 ? 1 : 0;
+  const C = (x, y, r, f, k, w) => '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="' + f + '"' + (k ? ' stroke="' + k + '" stroke-width="' + (w || 1.2) + '"' : '') + '/>';
+  const T = {};
+
+  // 滴定（酚酞）：無色 → 局部粉紅 → 粉紅擴散 → 整瓶淡粉紅不褪（終點）
+  T.titration = s => { const b = B(s), k = '#3E3A39';
+    const liq = '<path d="M25.6 13.5 H38.4 L41.6 19.4 a.9 .9 0 0 1 -.8 1.3 H23.2 a.9 .9 0 0 1 -.8 -1.3 Z" fill="' + (b === 3 ? '#F8C6D6' : '#F3F7FA') + '"/>';
+    const sw = b === 1 ? '<ellipse cx="32" cy="16.5" rx="2.2" ry="1.1" fill="#F4A9C4"/>' : b === 2 ? '<ellipse cx="32" cy="17" rx="6" ry="1.8" fill="#F4A9C4" opacity=".75"/>' : '';
+    return SV(liq + sw + '<path d="M29 1.5 V8 L22 19.6 a1.4 1.4 0 0 0 1.2 2.1 H40.8 a1.4 1.4 0 0 0 1.2 -2.1 L35 8 V1.5" fill="none" stroke="' + k + '" stroke-width="1.6" stroke-linejoin="round"/>'); };
+
+  // 光譜：氫原子巴耳麥系 4 條譜線（410、434、486、656 nm），亮起該段那一條
+  T.spectrum = s => { const b = B(s);
+    const L = [[656, '#E8483C'], [486, '#3FC1D9'], [434, '#4A5BE0'], [410, '#8A4FD8']];
+    const x = w => (6 + (w - 400) / 300 * 52).toFixed(1);
+    return SV('<rect x="5" y="5" width="54" height="12" rx="2" fill="#2B2A3D"/>' + L.map((l, i) => '<path d="M' + x(l[0]) + ' 6.5 V15.5" stroke="' + l[1] + '" stroke-width="' + (i === b ? 2.6 : 1) + '" opacity="' + (i === b ? 1 : .35) + '"/>').join('')); };
+
+  // 電池：電量格數 1～4
+  T.battery = s => { const b = B(s), k = '#33302E', col = b === 0 ? '#EE9A8A' : b === 1 ? '#F3CF6B' : '#9CCF98';
+    let bars = ''; for (let i = 0; i <= b; i++) bars += '<rect x="' + (20.4 + i * 5.8) + '" y="7.4" width="4.8" height="7.2" rx=".8" fill="' + col + '"/>';
+    return SV('<rect x="18" y="5" width="26" height="12" rx="2.2" fill="#FFFFFF" stroke="' + k + '" stroke-width="1.6"/><rect x="44" y="8.5" width="2.6" height="5" rx=".8" fill="' + k + '"/>' + bars); };
+
+  // 強鹼滴定弱酸：小滴定曲線，點在 滴定前 / 半當量 / 接近 / 當量點（pH 8.72）
+  const WP = [[0, 2.87], [5, 3.8], [10, 4.1], [25, 4.5], [50, 4.74], [75, 5.2], [90, 5.7], [97, 6.5], [99, 7.4], [100, 8.72], [101, 10], [103, 11], [110, 11.7], [130, 12.2]];
+  const ph = v => { for (let i = 1; i < WP.length; i++) { const a = WP[i - 1], c = WP[i]; if (v <= c[0]) return a[1] + (c[1] - a[1]) * (v - a[0]) / (c[0] - a[0]); } return 12.2; };
+  const wx = v => (6 + v / 130 * 52).toFixed(1), wy = p => (19 - p / 14 * 16).toFixed(1);
+  T.weakacid = s => { const b = B(s), k = '#3B3340', v = [0, 50, 97, 100][b];
+    return SV('<path d="M' + WP.map(q => wx(q[0]) + ' ' + wy(q[1])).join(' L') + '" fill="none" stroke="' + k + '" stroke-width="1.6" stroke-linejoin="round"/>' + C(wx(v), wy(ph(v)), 3.2, b === 3 ? '#F7B6D0' : '#FFFFFF', k, 1.5)); };
+
+  // 物質分類：粒子圖（不均勻混合物 / 均勻混合物 / 化合物 / 元素）
+  T.matter = s => { const b = B(s), k = '#2F3B2E', g = '#8CC084', o = '#F2B880';
+    const box = '<rect x="17" y="1.5" width="30" height="19" rx="2" fill="#FFFFFF" stroke="' + k + '" stroke-width="1.4"/>';
+    let p = '';
+    if (b === 0) p = [[21, 6], [24, 10], [21, 14], [25, 16], [27, 6]].map(q => C(q[0], q[1], 1.7, g, k, .8)).join('') + [[37, 6], [41, 9], [37, 13], [42, 15], [39, 17]].map(q => C(q[0], q[1], 1.7, o, k, .8)).join('');
+    else if (b === 1) p = [[22, 6], [32, 6], [42, 6], [27, 11], [37, 11], [22, 16], [32, 16], [42, 16]].map((q, i) => C(q[0], q[1], 1.7, i % 2 ? o : g, k, .8)).join('');
+    else if (b === 2) p = [[23, 7], [35, 6], [28, 14], [40, 15]].map(q => C(q[0], q[1], 2.1, g, k, .8) + C(q[0] + 3.4, q[1], 1.5, o, k, .8)).join('');
+    else p = [[23, 6], [32, 6], [41, 6], [27.5, 11], [36.5, 11], [23, 16], [32, 16], [41, 16]].map(q => C(q[0], q[1], 1.9, g, k, .8)).join('');
+    return SV(box + p); };
+
+  // 原子模型：道耳頓實心球 / 湯姆森葡萄乾布丁 / 拉塞福原子核 / 波耳軌道
+  T.atom = s => { const b = B(s), k = '#2D2B3A', e = '#4A68B0';
+    if (b === 0) return SV(C(32, 11, 8, '#B9B4D6', k, 1.4));
+    if (b === 1) return SV(C(32, 11, 8, '#F6D7A7', k, 1.4) + [[29, 8], [35, 9], [31, 13.5], [36, 14], [27.5, 12]].map(q => C(q[0], q[1], 1.1, e)).join(''));
+    if (b === 2) return SV('<ellipse cx="32" cy="11" rx="11" ry="4" fill="none" stroke="#8D8FB8" stroke-width="1" transform="rotate(25 32 11)"/><ellipse cx="32" cy="11" rx="11" ry="4" fill="none" stroke="#8D8FB8" stroke-width="1" transform="rotate(-25 32 11)"/>' + C(32, 11, 1.8, '#E8705F') + C(41.9, 15.6, 1.3, e) + C(22.1, 15.6, 1.3, e));
+    return SV('<circle cx="32" cy="11" r="5" fill="none" stroke="#8D8FB8" stroke-width="1"/><circle cx="32" cy="11" r="9.5" fill="none" stroke="#8D8FB8" stroke-width="1"/>' + C(32, 11, 1.9, '#E8705F') + C(37, 11, 1.3, e) + C(27, 11, 1.3, e) + C(32, 1.5, 1.3, e) + C(41.5, 11, 1.3, e));
+  };
+
+  // 氣體：氣球由扁到飽滿
+  T.gas = s => { const b = B(s), k = '#22364A', rx = [4.6, 4.8, 6.2, 7.4][b], ry = b === 0 ? 3 : rx * 1.15, cy = 17 - ry;
+    return SV('<path d="M32 17 Q30 19.5 32 21.5" fill="none" stroke="' + k + '" stroke-width="1"/><ellipse cx="32" cy="' + cy.toFixed(1) + '" rx="' + rx + '" ry="' + ry.toFixed(1) + '" fill="#8EC5E8" stroke="' + k + '" stroke-width="1.4"/><path d="M31 17.2 h2 l-1 1.4 Z" fill="' + k + '"/>' + (b >= 2 ? '<path d="M' + (32 - rx * .45).toFixed(1) + ' ' + (cy - ry * .4).toFixed(1) + ' q1 -1.6 2.6 -1.8" fill="none" stroke="#FFFFFF" stroke-width="1.2" stroke-linecap="round"/>' : '')); };
+
+  // 沉澱（黃色 PbI₂）：未飽和 / 飽和（底部留少量固體） / 混濁 / 沉澱沉底
+  T.precip = s => { const b = B(s), k = '#3A3325', y = '#F2C94C';
+    let inside = '<rect x="24.8" y="7" width="14.4" height="13.2" fill="' + (b === 2 ? '#F6E3A0' : '#EAF4FA') + '"/>';
+    if (b === 0) inside += C(29, 12, .7, y) + C(35, 15, .7, y);
+    if (b === 1) inside += [[28, 10], [33, 11], [36, 9], [30, 14], [35, 15], [27, 17]].map(q => C(q[0], q[1], .7, y)).join('') + '<path d="M30 20.2 l1.4 -1.6 l1.4 1.6 Z M33 20.2 l1 -1.2 l1 1.2 Z" fill="' + y + '"/>';
+    if (b === 2) inside += [[28, 10], [33, 12], [36, 9], [30, 15], [35, 17]].map(q => C(q[0], q[1], .8, '#E5B42E')).join('');
+    if (b === 3) inside += '<rect x="24.8" y="16.6" width="14.4" height="3.6" fill="' + y + '"/>';
+    return SV(inside + '<path d="M24 3 V19 a2 2 0 0 0 2 2 H38 a2 2 0 0 0 2 -2 V3" fill="none" stroke="' + k + '" stroke-width="1.5"/>'); };
+
+  // 軌域形狀：s 球形 / p 啞鈴 / d 四葉 / f 六葉
+  T.orbital = s => { const b = B(s), k = '#1F2A44', f = '#8FB3E6';
+    if (b === 0) return SV(C(32, 11, 7, f, k, 1.2) + C(32, 11, .9, k));
+    const n = [0, 2, 4, 6][b], a0 = b === 2 ? 45 : 0; let l = '';
+    for (let i = 0; i < n; i++) { const a = a0 + i * 360 / n; l += '<ellipse cx="37.2" cy="11" rx="5" ry="2.6" fill="' + f + '" stroke="' + k + '" stroke-width="1" transform="rotate(' + a + ' 32 11)"/>'; }
+    return SV(l + C(32, 11, .9, k)); };
+
+  // 化學平衡：正、逆反應箭頭；Q < K 時正反應較快，Q = K 時兩者相等
+  T.equil = s => { const b = B(s), k = '#3A2E28', lf = [28, 28, 26, 24][b], lr = [0, 10, 20, 24][b];
+    const fw = '<path d="M' + (32 - lf / 2) + ' 8 H' + (32 + lf / 2) + ' l-4 -3.4" fill="none" stroke="' + k + '" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>';
+    const rv = lr ? '<path d="M' + (32 + lr / 2) + ' 14 H' + (32 - lr / 2) + ' l4 3.4" fill="none" stroke="' + k + '" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>' : '';
+    return SV(fw + rv); };
+
+  // 電解水：陰極 H₂ 的體積是陽極 O₂ 的 2 倍
+  T.electro = s => { const b = B(s), k = '#25343A', w = '#9CCBE8', h = [0, 2, 6, 11][b];
+    const tube = (x, gh) => '<rect x="' + x + '" y="2" width="6" height="15" fill="' + w + '"/>' + (gh ? '<rect x="' + x + '" y="2" width="6" height="' + gh + '" fill="#FFFFFF"/>' : '') + '<path d="M' + x + ' 17 V3 a1 1 0 0 1 1 -1 H' + (x + 5) + ' a1 1 0 0 1 1 1 V17" fill="none" stroke="' + k + '" stroke-width="1.3"/>';
+    const bub = b === 2 ? C(25, 15, .7, '#FFFFFF', k, .5) + C(26, 12.5, .6, '#FFFFFF', k, .5) + C(39, 14.5, .6, '#FFFFFF', k, .5) : '';
+    return SV('<rect x="17" y="12" width="30" height="9" rx="1.5" fill="' + w + '" stroke="' + k + '" stroke-width="1.3"/>' + tube(22, h) + tube(36, h / 2) + '<path d="M25 21 V15.5 M39 21 V15.5" stroke="' + k + '" stroke-width="1.4"/>' + bub); };
+
+  // 金屬活性（與水）：Na 浮在水面劇烈冒泡 / Mg 少量氣泡 / Fe 生鏽 / Au 不反應、閃亮
+  T.activity = s => { const b = B(s), k = '#33302F';
+    let m = '';
+    if (b === 0) m = '<rect x="28" y="6" width="8" height="4" rx="1" fill="#C9CED3" stroke="' + k + '" stroke-width="1"/>' + [[26, 5], [38, 4.5], [30, 3], [35, 2.5]].map(q => C(q[0], q[1], .9, '#FFFFFF', k, .6)).join('') + '<path d="M24 3 l-2 -1.5 M40 3 l2 -1.5" stroke="#E8705F" stroke-width="1" stroke-linecap="round"/>';
+    if (b === 1) m = '<rect x="26" y="17" width="12" height="2.4" rx=".8" fill="#D9DDE0" stroke="' + k + '" stroke-width="1"/>' + [[29, 14.5], [34, 13], [31, 11]].map(q => C(q[0], q[1], .8, '#FFFFFF', k, .6)).join('');
+    if (b === 2) m = '<rect x="27" y="14.5" width="10" height="5" rx="1" fill="#8D8F93" stroke="' + k + '" stroke-width="1"/>' + C(29.5, 16.5, .9, '#C8642E') + C(34, 17.6, .8, '#C8642E') + C(35.5, 15.8, .6, '#C8642E');
+    if (b === 3) m = '<rect x="27" y="14.5" width="10" height="5" rx="1" fill="#F2C14E" stroke="' + k + '" stroke-width="1"/><path d="M41 9 l.8 2 l2 .8 l-2 .8 l-.8 2 l-.8 -2 l-2 -.8 l2 -.8 Z" fill="#F2C14E"/>';
+    return SV('<rect x="20" y="8" width="24" height="13" rx="1.5" fill="#D6ECF7" stroke="' + k + '" stroke-width="1.3"/>' + m); };
+
+  // 錯合物：Cu²⁺ 淡藍 → 加氨水生成 Cu(OH)₂ 沉澱 → 過量氨水溶解 → [Cu(NH₃)₄]²⁺ 深藍
+  T.complex = s => { const b = B(s), k = '#1F2A4A', liq = ['#CFE3F5', '#CFE3F5', '#7F9EDC', '#2E3F9E'][b];
+    const ppt = b === 1 ? '<path d="M27.2 16 h9.6 a4.8 4.8 0 0 1 -9.6 0 Z" fill="#6FA8DC"/>' : b === 2 ? '<path d="M28.6 18.3 h6.8 a3.6 3 0 0 1 -6.8 0 Z" fill="#6FA8DC"/>' : '';
+    return SV('<path d="M27.2 7 V16 a4.8 4.8 0 0 0 9.6 0 V7 Z" fill="' + liq + '"/>' + ppt + '<path d="M26.5 1.5 V16 a5.5 5.5 0 0 0 11 0 V1.5" fill="none" stroke="' + k + '" stroke-width="1.4"/>'); };
+
+  // 有機反應（酯化）：原料 / 加熱 / 加熱迴流 / 酯（不溶於水、密度小）浮在上層
+  T.organic = s => { const b = B(s), k = '#33352A';
+    const flame = b === 1 || b === 2 ? '<path d="M32 21.8 q-2.6 -1.6 -1 -3.6 q.4 1.2 1 1 q-.4 -1.6 1 -2.4 q.4 1.6 1.4 2.2 q.8 2 -2.4 2.8 Z" fill="#F28C38"/>' : '';
+    const cond = b === 2 ? '<rect x="29.2" y="0" width="5.6" height="3.6" rx="1" fill="#CFE6F2" stroke="' + k + '" stroke-width="1"/><path d="M32 0 V4" stroke="' + k + '" stroke-width="1"/>' : '';
+    const liq = b === 3 ? '<path d="M27.1 12 a5 5 0 0 0 9.8 0 Z" fill="#DDEEF6"/><rect x="27.3" y="9.8" width="9.4" height="2.2" fill="#F7D774"/>' : '<path d="M27.1 12 a5 5 0 0 0 9.8 0 Z" fill="#F4E7B5"/>';
+    const smell = b === 3 ? '<path d="M39 7 q1.2 -1 0 -2 t0 -2 M42 8 q1.2 -1 0 -2 t0 -2" fill="none" stroke="#C9A24A" stroke-width="1" stroke-linecap="round"/>' : '';
+    return SV(cond + '<circle cx="32" cy="12" r="5.5" fill="#FFFFFF"/>' + liq + '<path d="M30.5 3 V6.7 A5.5 5.5 0 1 0 33.5 6.7 V3" fill="none" stroke="' + k + '" stroke-width="1.4"/>' + flame + smell); };
+
+  return T;
+})();
+for (const k in TILE_ICONS) { const t = NEW_THEMES[k] || THEMES[k]; if (t && !t.tileIcon) t.tileIcon = TILE_ICONS[k]; }
+Object.assign(THEMES, NEW_THEMES); document.head.insertAdjacentHTML('beforeend', '<style>@keyframes txFly{0%{transform:translate(20px,140px) rotate(-30deg);opacity:0}10%{opacity:1}50%{transform:translate(140px,80px) rotate(10deg)}90%{opacity:1}100%{transform:translate(250px,40px) rotate(-20deg);opacity:0}}.tx-fly{animation:txFly 3s ease-in-out infinite}@keyframes txFall{0%{transform:translateY(0);opacity:1}100%{transform:translateY(30px);opacity:0}}.tx-fall{animation:txFall 1.4s ease-in infinite}@keyframes txShoot{0%{transform:translateX(0);opacity:1}90%{opacity:1}100%{transform:translateX(205px);opacity:0}}.tx-shoot{animation:txShoot 2.4s linear infinite}@keyframes txBounce{0%{transform:translate(0,0);opacity:1}45%{transform:translate(82px,0)}100%{transform:translate(0,46px);opacity:0}}.tx-bounce{animation:txBounce 2.4s linear .6s infinite}@keyframes txZig{0%,100%{transform:translate(0,0)}25%{transform:translate(18px,-14px)}50%{transform:translate(-12px,12px)}75%{transform:translate(12px,16px)}}.tx-zig{animation:txZig 1.8s ease-in-out infinite}@keyframes txNeedle{from{transform:rotate(-30deg)}to{transform:rotate(25deg)}}.tx-needle{transform-origin:222px 80px;animation:txNeedle 1.4s ease-in-out infinite alternate}@keyframes txFlake{0%{transform:translate(0,0) rotate(0);opacity:0}15%{opacity:1}100%{transform:translate(6px,84px) rotate(160deg);opacity:.2}}.tx-flake{transform-box:fill-box;animation:txFlake 2.6s ease-in infinite}@keyframes txPop{0%,10%{opacity:0}25%,85%{opacity:1}100%{opacity:0}}.tx-pop{animation:txPop 4s linear infinite}@keyframes txBrown{to{fill:#DDA273}}.tx-brown{animation:txBrown 2.6s ease-in-out infinite alternate}@keyframes txPale{to{fill:#E2BC94}}.tx-pale{animation:txPale 2.6s ease-in-out infinite alternate-reverse}@keyframes txGlow{0%,100%{opacity:.35}50%{opacity:1}}.tx-glow{animation:txGlow 1.8s ease-in-out infinite}@keyframes txFlow{from{stroke-dashoffset:20}to{stroke-dashoffset:0}}.tx-th-flow2{animation:txFlow .8s linear infinite}@keyframes txBub{0%{transform:translateY(0);opacity:1}100%{transform:translateY(-40px);opacity:0}}.tx-bub{animation:txBub 1.6s ease-out infinite}@keyframes txGrow{0%{opacity:.15}100%{opacity:1}}.tx-grow{animation:txGrow 3.5s ease-in infinite alternate}@keyframes txCu{to{fill:#CFE3F2}}.tx-cu{animation:txCu 3.5s ease-in infinite alternate}@keyframes txBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}.tx-bob{animation:txBob 2.2s ease-in-out infinite}@keyframes txWaft{0%{transform:translate(0,4px);opacity:0}40%{opacity:1}100%{transform:translate(8px,-8px);opacity:0}}.tx-waft{animation:txWaft 2.4s ease-out infinite}.tx-d1{animation-delay:.3s}.tx-d2{animation-delay:.6s}.tx-d3{animation-delay:.9s}.tx-d4{animation-delay:1.2s}.tx-d5{animation-delay:1.5s}.tx-d6{animation-delay:1.8s}.tx-d7{animation-delay:2.1s}.tx-d8{animation-delay:2.4s}.tx-d9{animation-delay:2.7s}@media (prefers-reduced-motion: reduce){.tx-fall,.tx-shoot,.tx-bounce,.tx-zig,.tx-needle,.tx-flake,.tx-pop,.tx-brown,.tx-pale,.tx-glow,.tx-th-flow2,.tx-bub,.tx-grow,.tx-cu,.tx-bob,.tx-waft,.tx-fly{animation:none}}</style>'); }
 THEMES.titration.tags = ['不足', '接近', '快到了', '終點']; THEMES.spectrum.tags = ['Hα 紅', 'Hβ 青', 'Hγ 藍', 'Hδ 紫']; THEMES.battery.tags = ['快沒電', '偏低', '充足', '滿電']; const tagOf = s => (TH().tags || ['', '', '', ''])[s >= 90 ? 3 : s >= 75 ? 2 : s >= 60 ? 1 : 0]; document.head.insertAdjacentHTML('beforeend', '<style>.tile .tag{padding:0 6px;border-radius:8px;background:#FFFFFF;border:1.5px solid var(--ink);font-size:12px;white-space:nowrap}.tile .tn{align-items:center}@keyframes thHop{0%,100%{transform:translateX(0)}50%{transform:translateX(40px)}}@keyframes thBlush{0%,40%{fill:#FFFFFF}100%{fill:#F7B6D0}}.th-hop{animation:thHop 2.4s ease-in-out infinite}.th-blush{animation:thBlush 3s ease-in-out infinite alternate}@media (prefers-reduced-motion: reduce){.th-hop,.th-blush{animation:none}}</style>'); let CUR_THEME = 'titration'; const TH = () => THEMES[CUR_THEME] || THEMES.titration; function setTheme(name) { if (!THEMES[name]) name = 'titration'; CUR_THEME = name; const v = THEMES[name].vars; Object.keys(v).forEach(k => document.documentElement.style.setProperty(k, v[k])); try { document.querySelector('meta[name=theme-color]').setAttribute('content', v['--paper']); } catch (e) {} store.set('chem_theme', name); } document.head.insertAdjacentHTML('beforeend', '<style>@keyframes thOrbit{to{transform:rotate(360deg)}}@keyframes thGlow{0%,100%{opacity:.35}50%{opacity:1}}@keyframes thFlow{from{stroke-dashoffset:24}to{stroke-dashoffset:0}}.th-orbit{transform-origin:110px 110px;animation:thOrbit 3.6s linear infinite}.th-glow{animation:thGlow 1.8s ease-in-out infinite}.th-flow{animation:thFlow .9s linear infinite}@media (prefers-reduced-motion: reduce){.th-orbit,.th-glow,.th-flow{animation:none}}</style>'); setTheme(store.get('chem_theme') || 'titration'); const today = () => { const d = new Date(); return String(d.getMonth()+1).padStart(2,'0') + '/' + String(d.getDate()).padStart(2,'0'); };
 
 const ICON = {
