@@ -742,7 +742,59 @@ B.plain = (f, t, d) => { const n = N(f, t, d), k = '#2E3440'; let s = '<path d="
   ['titration', 'spectrum', 'battery', 'matter', 'atom', 'gas', 'precip', 'orbital', 'equil', 'electro', 'activity', 'complex', 'plain'].forEach(k => { if (THEMES[k]) THEMES[k].bar = B[k]; });
 }
 
-THEMES.titration.tags = ['不足', '接近', '快到了', '終點']; THEMES.spectrum.tags = ['Hα 紅', 'Hβ 青', 'Hγ 藍', 'Hδ 紫']; THEMES.battery.tags = ['快沒電', '偏低', '充足', '滿電']; const tagOf = s => (TH().tags || ['', '', '', ''])[s >= 90 ? 3 : s >= 75 ? 2 : s >= 60 ? 1 : 0]; document.head.insertAdjacentHTML('beforeend', '<style>.tile .tag{padding:0 6px;border-radius:8px;background:#FFFFFF;border:1.5px solid var(--ink);font-size:12px;white-space:nowrap}.tile .tn{align-items:center}@keyframes thHop{0%,100%{transform:translateX(0)}50%{transform:translateX(40px)}}@keyframes thBlush{0%,40%{fill:#FFFFFF}100%{fill:#F7B6D0}}.th-hop{animation:thHop 2.4s ease-in-out infinite}.th-blush{animation:thBlush 3s ease-in-out infinite alternate}@media (prefers-reduced-motion: reduce){.th-hop,.th-blush{animation:none}}</style>'); let CUR_THEME = 'titration'; // v3.12.2：主題進度條拉滿到下方按鈕列兩邊（拿掉固定高度 40，改成依寬度等比放大）
+THEMES.titration.tags = ['不足', '接近', '快到了', '終點']; THEMES.spectrum.tags = ['Hα 紅', 'Hβ 青', 'Hγ 藍', 'Hδ 紫']; THEMES.battery.tags = ['快沒電', '偏低', '充足', '滿電']; const tagOf = s => (TH().tags || ['', '', '', ''])[s >= 90 ? 3 : s >= 75 ? 2 : s >= 60 ? 1 : 0]; document.head.insertAdjacentHTML('beforeend', '<style>.tile .tag{padding:0 6px;border-radius:8px;background:#FFFFFF;border:1.5px solid var(--ink);font-size:12px;white-space:nowrap}.tile .tn{align-items:center}@keyframes thHop{0%,100%{transform:translateX(0)}50%{transform:translateX(40px)}}@keyframes thBlush{0%,40%{fill:#FFFFFF}100%{fill:#F7B6D0}}.th-hop{animation:thHop 2.4s ease-in-out infinite}.th-blush{animation:thBlush 3s ease-in-out infinite alternate}@media (prefers-reduced-motion: reduce){.th-hop,.th-blush{animation:none}}</style>'); let CUR_THEME = 'titration'; // v3.13.0：新增主題「鈷氨錯合物」（Werner 鈷氨錯合物系列；原本的「錯合物」保留）
+(() => {
+  const k = '#1F2A4A', N10 = (f, t, d) => d ? 10 : (t ? Math.floor(f / t * 10 + 1e-9) : 0);
+  const FR = (fill, body) => '<svg width="100%" height="40" viewBox="0 0 300 40" aria-hidden="true" style="display:block;margin-top:8px"><rect x="1" y="1" width="298" height="38" rx="8" fill="' + fill + '" stroke="' + k + '" stroke-width="2"/>' + body + '</svg>';
+  const X10 = i => 19 + i * 29, GRY = '#B9BCA8', DA = ' stroke-dasharray="3.5 3"';
+  const SV = inner => '<svg width="60" height="42" viewBox="0 0 40 28" aria-hidden="true" style="display:block;margin:2px auto 0;max-width:100%;height:auto">' + inner + '</svg>';
+  const SVGh = body => '<svg width="104" height="112" viewBox="0 0 104 112" aria-hidden="true" style="flex:none">' + body + '</svg>';
+  const FACE = (x, y, mood, ink) => '<circle cx="' + (x - 4) + '" cy="' + (y - 2) + '" r="1.7" fill="' + ink + '"/><circle cx="' + (x + 4) + '" cy="' + (y - 2) + '" r="1.7" fill="' + ink + '"/><path d="M' + (x - 4.5) + ' ' + (y + 4) + (mood === 'happy' ? ' q4.5 4.5 9 0' : mood === 'sad' ? ' q4.5 -4.5 9 0' : ' h9') + '" fill="none" stroke="' + ink + '" stroke-width="2" stroke-linecap="round"/>';
+  const MOOD = lv => lv <= 2 ? 'happy' : lv === 3 ? 'meh' : 'sad';
+  const STAR = (x, y, ink) => '<path d="M' + x + ' ' + (y - 7) + ' l2.2 4.6 5 .6 -3.7 3.4 1 5 -4.5 -2.5 -4.5 2.5 1 -5 -3.7 -3.4 5 -.6 Z" fill="#F6C85F" stroke="' + ink + '" stroke-width="1.5" stroke-linejoin="round"/>';
+  const AUTO = (L) => m => m === 0 ? { level: 1, label: L[0][0], title: '作業都交齊了', text: L[0][1] } : m <= 2 ? { level: 3, label: L[1][0], title: '還有 ' + m + ' 份作業沒交', text: L[1][1] } : m <= 5 ? { level: 4, label: L[2][0], title: '缺交 ' + m + ' 份作業！', text: L[2][1] } : { level: 5, label: L[3][0], title: '作業幾乎全缺', text: L[3][1] };
+  const B4 = s => s >= 90 ? 3 : s >= 75 ? 2 : s >= 60 ? 1 : 0;
+
+// ---------- B：Werner 鈷氨錯合物 ----------
+  // [Co(NH₃)₆]Cl₃ 橙黃、3 AgCl；[Co(NH₃)₅Cl]Cl₂ 紫、2 AgCl；trans-[Co(NH₃)₄Cl₂]Cl 綠、1 AgCl；[Co(NH₃)₃Cl₃] 0 AgCl、不導電
+  const SER = [
+    { n: 6, col: '#F2B33D', lig: ['A', 'A', 'A', 'A', 'A', 'A'], out: 3, q: '3+' },
+    { n: 5, col: '#9A63B8', lig: ['L', 'A', 'A', 'A', 'A', 'A'], out: 2, q: '2+' },
+    { n: 4, col: '#6FB36A', lig: ['L', 'A', 'A', 'L', 'A', 'A'], out: 1, q: '+' },
+    { n: 3, col: '#DDE0E6', lig: ['L', 'A', 'L', 'L', 'A', 'A'], out: 0, q: '' }
+  ];
+  // 八面體：上、右、前右下、下、左、後左上
+  const OCT = [[0, -1], [1, 0], [0.55, 0.45], [0, 1], [-1, 0], [-0.55, -0.45]];
+  const octa = (cx, cy, R, rc, rl, e, fs, sw, face) => {
+    let b = '', L = '';
+    OCT.forEach((o, i) => { const x = cx + o[0] * R, y = cy + o[1] * R, cl = e.lig[i] === 'L'; b += '<path d="M' + cx + ' ' + cy + ' L' + x.toFixed(1) + ' ' + y.toFixed(1) + '" stroke="' + k + '" stroke-width="' + sw + '"/>';
+      L += '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="' + rl + '" fill="' + (cl ? '#A8DA8C' : '#FFFFFF') + '" stroke="' + k + '" stroke-width="' + sw + '"/>' + (fs ? '<text x="' + x.toFixed(1) + '" y="' + (y + fs * 0.36).toFixed(1) + '" text-anchor="middle" font-size="' + fs + '" fill="' + k + '">' + (cl ? 'Cl' : 'N') + '</text>' : ''); });
+    return b + '<circle cx="' + cx + '" cy="' + cy + '" r="' + rc + '" fill="' + e.col + '" stroke="' + k + '" stroke-width="' + sw + '"' + (e.n === 3 ? ' stroke-dasharray="3 2"' : '') + '/>' + (face || '') + L;
+  };
+  // 試管：液體顏色＋底部白色 AgCl 沉澱（份量 0～3）
+  const tubeT = (x, y, w, h, col, nAg, sw) => { const r = w / 2, ag = nAg * h * 0.06; return '<path d="M' + x + ' ' + (y + h * 0.3) + ' V' + (y + h - r) + ' a' + r + ' ' + r + ' 0 0 0 ' + w + ' 0 V' + (y + h * 0.3) + ' Z" fill="' + col + '"/>' + (nAg ? '<path d="M' + x + ' ' + (y + h - r - ag + r * 0.2) + ' H' + (x + w) + ' V' + (y + h - r) + ' a' + r + ' ' + r + ' 0 0 1 -' + w + ' 0 Z" fill="#FFFFFF" stroke="#C9CCD2" stroke-width="' + (sw * 0.5) + '"/>' : '') + '<path d="M' + x + ' ' + y + ' V' + (y + h - r) + ' a' + r + ' ' + r + ' 0 0 0 ' + w + ' 0 V' + y + '" fill="none" stroke="' + k + '" stroke-width="' + sw + '"/>'; };
+  const Bt = {
+    name: '鈷氨錯合物',
+    vars: { '--ink': k, '--paper': '#FBF8F1', '--sub': '#56566E', '--line': '#E8E2D4', '--coral': '#F0A193', '--yellow': '#F2C66B', '--water': '#B9A3DB', '--green': '#A9D69A', '--coralT': '#FBE2DD', '--yellowT': '#FCF0D2', '--waterT': '#EEE6F7', '--greenT': '#E8F4E2' },
+    idea: 'Werner 的鈷氨錯合物：CoCl₃ 配 6、5、4、3 個 NH₃，內界的 Cl 越多，溶液中離子越少、導電度越小，加 AgNO₃ 沉澱的 AgCl 也越少（3、2、1、0）',
+    splashTitle: '加入硝酸銀…', splashText: '只有外界的 Cl⁻ 會沉澱成 AgCl，資料馬上鑑定好',
+    splashIcon: () => { let s = '<svg width="280" height="210" viewBox="0 0 280 210" aria-hidden="true"><g class="tx-fall"><path d="M134 8 h12 v14 h-12 Z M136 22 h8 l-2 8 h-4 Z" fill="#FFFFFF" stroke="' + k + '" stroke-width="2.5"/></g><text x="152" y="22" font-size="12" fill="' + k + '">AgNO₃</text>';
+      [[30, 0], [105, 1], [180, 2]].forEach(q => { const e = SER[q[1]]; s += tubeT(q[0], 52, 44, 120, e.col, e.out, 3) + '<text x="' + (q[0] + 22) + '" y="196" text-anchor="middle" font-size="12" fill="' + k + '">' + e.n + 'NH₃</text><text x="' + (q[0] + 22) + '" y="46" text-anchor="middle" font-size="11" fill="#525C78">' + e.out + ' AgCl↓</text>'; });
+      return s + '</svg>'; },
+    logo: () => '<svg width="56" height="56" viewBox="0 0 44 44" aria-hidden="true">' + octa(22, 22, 15, 6.5, 4, SER[0], 0, 2) + '</svg>',
+    chipPart: '鑑定中', chipDone: '鑑定完成', chipSeal: '已封存', sealText: '錯合物已封存，不能再修改', lost: '分解', legend: '加 AgNO₃：', lostLegend: '／分解＝缺考',
+    note: '內界的 Cl 不會沉澱，只有外界的 Cl⁻ 和 Ag⁺ 生成 AgCl',
+    tags: ['0 AgCl', '1 AgCl', '2 AgCl', '3 AgCl'],
+    tileBg: s => s >= 90 ? '#FBE6B6' : s >= 75 ? '#EADCF3' : s >= 60 ? '#DDEFD8' : '#E9EBEF',
+    tileIcon: s => { const b = B4(s), e = SER[3 - b]; return SV(octa(13, 14, 9.5, 4.4, 2.8, e, 0, 1.4) + tubeT(28, 3, 8, 22, e.col, e.out, 1.8)); },
+    auto: AUTO([['[Co(NH₃)₆]Cl₃ 橙黃', '溶液裡有 [Co(NH₃)₆]³⁺ 和 3 個 Cl⁻，加硝酸銀沉澱 3 個 AgCl！'], ['[Co(NH₃)₅Cl]Cl₂ 紫', '一個 Cl 進了內界，變成 [Co(NH₃)₅Cl]²⁺，只剩 2 個 AgCl，補交作業換回氨。'], ['[Co(NH₃)₄Cl₂]Cl 綠', '兩個 Cl 佔了內界，[Co(NH₃)₄Cl₂]⁺ 外面只剩 1 個 Cl⁻，快點補交。'], ['[Co(NH₃)₃Cl₃] 不導電', '三個 Cl 都在內界，沒有離子，加硝酸銀也不沉澱，請立刻找老師。']]),
+    hero: lv => { const e = SER[lv <= 2 ? 0 : lv === 3 ? 1 : lv === 4 ? 2 : 3]; let out = ''; for (let i = 0; i < e.out; i++) out += '<circle cx="' + (64 + i * 11) + '" cy="105" r="4.5" fill="#A8DA8C" stroke="' + k + '" stroke-width="1.6"/>';
+      return SVGh('<path d="M10 12 h-4 v82 h4 M94 12 h4 v82 h-4" fill="none" stroke="' + k + '" stroke-width="2.2"/>' + (e.q ? '<text x="100" y="9" text-anchor="end" font-size="10" fill="' + k + '">' + e.q + '</text>' : '') + '<g class="' + (lv >= 4 ? 'shake' : lv <= 2 ? 'tx-bob' : '') + '">' + octa(52, 53, 31, 14, 8.5, e, 7.5, 2.4, FACE(52, 55, MOOD(lv), k)) + '</g>' + '<text x="' + (e.out ? 58 : 52) + '" y="108.5" text-anchor="' + (e.out ? 'end' : 'middle') + '" font-size="9" fill="#525C78">' + (e.out ? '外界 Cl⁻' : '外界沒有 Cl⁻') + '</text>' + out + (lv === 1 ? STAR(22, 6, k) : '')); },
+    bar: (f, t, d) => { const n = N10(f, t, d); let s = ''; for (let i = 0; i < 10; i++) { const x = X10(i); s += i < n ? [[0, -9], [9, 0], [0, 9], [-9, 0]].map(o => '<path d="M' + x + ' 20 l' + o[0] + ' ' + o[1] + '" stroke="' + k + '" stroke-width="1.6"/>').join('') + '<circle cx="' + x + '" cy="20" r="6" fill="#F2B33D" stroke="' + k + '" stroke-width="1.8"/>' + [[0, -9], [9, 0], [0, 9], [-9, 0]].map(o => '<circle cx="' + (x + o[0]) + '" cy="' + (20 + o[1]) + '" r="3" fill="#FFFFFF" stroke="' + k + '" stroke-width="1.4"/>').join('') : '<circle cx="' + x + '" cy="20" r="9" fill="#FFFFFF" stroke="' + GRY + '" stroke-width="1.8"' + DA + '/><circle cx="' + x + '" cy="20" r="3" fill="#E3E5EA"/>'; } return FR(d ? '#FCEFCB' : '#FFFFFF', s); },
+  };
+  THEMES.cobalt = Bt;
+})();
+// v3.12.2：主題進度條拉滿到下方按鈕列兩邊（拿掉固定高度 40，改成依寬度等比放大）
 const BARFIT = s => String(s).replace(/<svg([^>]*?) height="40"([^>]*?) style="/, '<svg$1$2 style="width:100%;height:auto;');
 const TH = () => THEMES[CUR_THEME] || THEMES.titration; function setTheme(name) { if (!THEMES[name]) name = 'titration'; CUR_THEME = name; const v = THEMES[name].vars; Object.keys(v).forEach(k => document.documentElement.style.setProperty(k, v[k])); try { document.querySelector('meta[name=theme-color]').setAttribute('content', v['--paper']); } catch (e) {} store.set('chem_theme', name); } document.head.insertAdjacentHTML('beforeend', '<style>@keyframes thOrbit{to{transform:rotate(360deg)}}@keyframes thGlow{0%,100%{opacity:.35}50%{opacity:1}}@keyframes thFlow{from{stroke-dashoffset:24}to{stroke-dashoffset:0}}.th-orbit{transform-origin:110px 110px;animation:thOrbit 3.6s linear infinite}.th-glow{animation:thGlow 1.8s ease-in-out infinite}.th-flow{animation:thFlow .9s linear infinite}@keyframes thSea{0%{transform:translate(0,0)}50%{transform:translate(4px,-2px)}100%{transform:translate(-3px,2px)}}.th-sea{animation:thSea 1.4s ease-in-out infinite}@keyframes thScan{0%,100%{transform:translate(0,0)}50%{transform:translate(-14px,6px)}}.th-scan{animation:thScan 2.6s ease-in-out infinite}@media (prefers-reduced-motion: reduce){.th-orbit,.th-glow,.th-flow,.th-sea,.th-scan{animation:none}}</style>'); setTheme(store.get('chem_theme') || 'titration'); const today = () => { const d = new Date(); return String(d.getMonth()+1).padStart(2,'0') + '/' + String(d.getDate()).padStart(2,'0'); };
 
@@ -1401,7 +1453,7 @@ const H = (() => {
     const bad = e.students.some(s => isBad(e.draft[s.seat]));
     const p = document.getElementById('prog');
     p.className = 'prog' + (left ? '' : ' done');
-    const PW = ({ titration: ['個錐形瓶還沒滴定', '全部滴到終點！'], spectrum: ['個電子還沒躍遷', '全部發光！'], battery: ['顆電池還沒充電', '全部充飽！'], bond: ['個原子還沒鍵結', '晶格完成！'], weakacid: ['格試紙還沒變色', '全部到當量點！'], rate: ['個分子還沒碰撞', '全部生成產物！'], matter: ['個樣品還沒分類', '全部分好類！'], atom: ['個原子還沒建模', '模型都完成！'], gas: ['顆氣球還沒充氣', '全部充飽！'], precip: ['支試管還沒加試劑', '全部沉澱完全！'], orbital: ['個電子還沒填入', '軌域填滿！'], equil: ['個反應還沒平衡', '全部達成平衡！'], electro: ['組電極還沒通電', '全部電解完成！'], activity: ['片金屬還沒放入', '全部置換完成！'], complex: ['個銅離子還沒配位', '全部變深藍！'], organic: ['個分子還沒找到官能基', '全部找到官能基！'], plain: ['位同學還沒填', '全部填好了！'] })[CUR_THEME] || ['位同學還沒填', '全部填好了！'];
+    const PW = ({ titration: ['個錐形瓶還沒滴定', '全部滴到終點！'], spectrum: ['個電子還沒躍遷', '全部發光！'], battery: ['顆電池還沒充電', '全部充飽！'], bond: ['個原子還沒鍵結', '晶格完成！'], weakacid: ['格試紙還沒變色', '全部到當量點！'], rate: ['個分子還沒碰撞', '全部生成產物！'], matter: ['個樣品還沒分類', '全部分好類！'], atom: ['個原子還沒建模', '模型都完成！'], gas: ['顆氣球還沒充氣', '全部充飽！'], precip: ['支試管還沒加試劑', '全部沉澱完全！'], orbital: ['個電子還沒填入', '軌域填滿！'], equil: ['個反應還沒平衡', '全部達成平衡！'], electro: ['組電極還沒通電', '全部電解完成！'], activity: ['片金屬還沒放入', '全部置換完成！'], complex: ['個銅離子還沒配位', '全部變深藍！'], cobalt: ['瓶鈷錯合物還沒鑑定', '全部鑑定完成！'], organic: ['個分子還沒找到官能基', '全部找到官能基！'], plain: ['位同學還沒填', '全部填好了！'] })[CUR_THEME] || ['位同學還沒填', '全部填好了！'];
     p.innerHTML = left ? '<span>還有 ' + left + ' ' + PW[0] + '（' + filled + '/' + total + '）</span><button data-act="jump">跳到未填</button>' : '<span>' + PW[1] + '</span>';
     const sb = document.getElementById('savebtn');
     const nameOk = e.name.trim() !== '';
