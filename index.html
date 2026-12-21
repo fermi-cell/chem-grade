@@ -442,7 +442,7 @@ const H = (() => {
       + '<div class="' + syncCls + '" role="status"><b></b>' + syncText + '</div>'
       + '<div style="display:flex;gap:8px;align-items:center;margin-top:6px">'
       + (classes.length > 1 ? '<label class="sr" for="clsel">班級</label><select id="clsel" class="clsel" data-change="class">' + classes.map(c => '<option value="' + esc(c.code) + '"' + (c.code === S.code ? ' selected' : '') + '>' + esc(c.name) + '</option>').join('') + '</select>' : '')
-      + '<button class="btn icon" style="min-height:40px;height:40px;width:44px" data-act="refresh" aria-label="重新整理">' + ICON.refresh + '</button>'
+      + (isTeacher() ? '' : '<button class="btn w" style="min-height:40px;height:40px;padding:0 12px;font-size:15px" data-act="mine">我的成績</button>') + '<button class="btn icon" style="min-height:40px;height:40px;width:44px" data-act="refresh" aria-label="重新整理">' + ICON.refresh + '</button>'
       + '</div></div>'
       + '<div class="pills small" role="tablist" aria-label="段考">' + S.data.terms.map(t => '<button role="tab" class="pill' + (t.name === S.term ? ' on' : '') + '" data-act="term" data-term="' + esc(t.name) + '">' + esc(t.name) + '</button>').join('') + '</div>'
       + '<div class="pills" role="tablist">'
@@ -529,7 +529,7 @@ const H = (() => {
   }
 
   function render() {
-    if (S.screen === 'entry') return renderEntry();
+    if (S.screen === 'mine') return; if (S.screen === 'entry') return renderEntry();
     const y = window.scrollY;
     $app.innerHTML = S.screen === 'table' ? tableView() : S.screen === 'trash' ? trashView() : homeView();
     if (S.keep) window.scrollTo(0, y);
@@ -783,7 +783,7 @@ const H = (() => {
   const ACT = {
     go: d => { S.screen = d.to; render(); window.scrollTo(0, 0); },
     term: d => { S.term = d.term; render(); },
-    refresh: () => refresh(false),
+    refresh: () => refresh(false), mine: () => { $app.innerHTML = '<div class="list"><div class="skel"></div><div class="skel"></div></div>'; api('myScores').then(d => { S.screen = 'mine'; STU.showMine(d); }).catch(e => { toast('讀不到你的成績：' + e.message, { bad: true }); render(); }); },
     new: () => openEntry(null),
     open: d => { if (!String(d.id).startsWith('tmp')) openEntry(d.id); },
     ask: d => askDelete(d.id),
@@ -829,7 +829,7 @@ const H = (() => {
     }
   }
 
-  return { start: start, ACT: ACT, onInput: onInput, onKey: onKey, switchClass: switchClass, busy: () => S.syncing > 0 };
+  return { start: start, home: () => { S.screen = 'home'; render(); }, ACT: ACT, onInput: onInput, onKey: onKey, switchClass: switchClass, busy: () => S.syncing > 0 };
 })();
 
 // ======================================================
@@ -909,7 +909,7 @@ const STU = (() => {
     let h = '<div class="pop" style="padding:16px 18px 4px;display:flex;justify-content:space-between;align-items:center;gap:10px">'
       + '<div style="min-width:0"><div class="sub">' + esc((BOOT.school ? BOOT.school + '・' : '') + d.className + ' 化學') + '</div>'
       + '<h1 style="margin:2px 0 0;font-size:26px;font-weight:400">' + esc(d.name) + ' <span style="font-size:17px;color:var(--sub)">' + esc(d.seat) + '</span></h1></div>'
-      + '<div style="display:flex;gap:8px;align-items:center"><button class="btn icon" style="height:44px;width:46px;min-height:44px" data-act="srefresh" aria-label="重新整理">' + ICON.refresh + '</button>'
+      + '<div style="display:flex;gap:8px;align-items:center">' + (S.back ? '<button class="btn y" style="height:44px;min-height:44px;padding:0 12px;font-size:15px" data-act="sback">回登記</button>' : '') + '<button class="btn icon" style="height:44px;width:46px;min-height:44px" data-act="srefresh" aria-label="重新整理">' + ICON.refresh + '</button>'
       + '<button class="me" data-act="me" aria-label="帳號與換帳號" style="padding:4px"><i>' + esc((d.name || '我').slice(0, 1)) + '</i></button></div></div>';
 
     if (d.terms.length > 1) {
@@ -970,14 +970,14 @@ const STU = (() => {
 
   const ACT = {
     sterm: d => { S.term = d.term; render(); },
-    stab: d => { S.tab = d.tab; render(); },
+    stab: d => { S.tab = d.tab; render(); }, sback: () => { S.back = false; H.home(); window.scrollTo(0, 0); },
     srefresh: () => {
       toast('重新滴定中…');
       api('myScores').then(d => { S.data = d; render(); toast('已更新成最新成績'); })
         .catch(e => toast('反應中斷：' + e.message, { bad: true }));
     }
   };
-  return { start: start, ACT: ACT };
+  return { start: start, ACT: ACT, showMine: d => { S.data = d; S.term = d.currentTerm; S.back = true; window.scrollTo(0, 0); render(); } };
 })();
 
 // ======================================================
