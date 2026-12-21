@@ -360,7 +360,7 @@ function splash(text) {
   $app.innerHTML = msgHTML(ICON.titration, '滴定中…', text || '正在讀取你的資料，快到終點了');
 }
 
-async function boot() {
+const IN_APP = (() => { const ua = navigator.userAgent || ''; if (/\bLine\//i.test(ua)) return 'LINE'; if (/FBAN|FBAV|FB_IAB/i.test(ua)) return 'Facebook'; if (/Instagram/i.test(ua)) return 'Instagram'; if (/MicroMessenger/i.test(ua)) return '微信'; return ''; })(); if (IN_APP === 'LINE' && !/[?&]openExternalBrowser=1/.test(location.search)) { try { const u = new URL(location.href); u.searchParams.set('openExternalBrowser', '1'); location.replace(u.toString()); } catch (e) {} } function showInApp() { const url = location.origin + location.pathname; $app.innerHTML = msgHTML(ICON.bottle('#F6D27A', '!'), '請換瀏覽器開啟', '在 ' + IN_APP + ' 裡面不能用 Google 登入。請點右上角「⋯」選「用瀏覽器開啟」，或複製網址貼到 Chrome／Safari。', '<button class="btn c" style="min-width:220px" id="copyurl">複製網址</button><p class="sub" style="word-break:break-all">' + esc(url) + '</p>'); document.getElementById('copyurl').onclick = async e => { try { await navigator.clipboard.writeText(url); e.target.textContent = '已複製 ✓'; } catch (err) { e.target.textContent = '請長按下方網址複製'; } }; } async function boot() { if (IN_APP) return showInApp();
   if (!CONF.apiUrl || !CONF.clientId) {
     $app.innerHTML = msgHTML(ICON.bottle('#F6D27A', '!'), '入口還沒設定好',
       '請老師在 config.js 填入 Apps Script 網址和 Google 用戶端 ID。');
