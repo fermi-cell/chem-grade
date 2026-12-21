@@ -98,6 +98,22 @@ table.t{border-collapse:separate;border-spacing:0;min-width:100%;font-size:17px}
 .t td.abs{color:var(--sub)}
 .t th button{border:0;background:transparent;text-decoration:underline;font-size:16px;padding:4px 6px;min-height:40px}
 
+/* 作業（老師） */
+.misses{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.miss{font-size:14px;padding:3px 10px;border-radius:12px;border:2px solid var(--ink);white-space:nowrap}
+.dist{font-size:14px;color:var(--sub);margin-top:6px;display:flex;flex-wrap:wrap;gap:4px 10px}
+.stamps{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px;align-items:center}
+.stamps .sub{width:100%;font-size:13px}
+.stamp{flex:1 0 40px;height:44px;padding:0 4px;border-radius:10px;border:3px solid var(--ink);background:#fff;font-size:17px}
+.stamp.on{background:var(--yellow);box-shadow:0 3px 0 var(--ink);transform:translateY(-2px)}
+.hwtap{flex:1;min-height:50px;border:0;background:transparent;text-align:left;font-size:19px;padding:0;display:flex;align-items:center;gap:8px}
+.hwtap .tip{font-size:12px;color:var(--sub)}
+.score.miss{background:var(--coralT);border-style:solid}
+.t th.hwh{background:var(--yellowT)}
+.t td.miss{background:var(--coralT);color:#A8402F}
+.t td.cnt{font-weight:700}
+.sw.c{background:var(--coralT)}
+
 /* 學生頁 */
 .hero{margin:12px 16px 0;border:3px solid var(--ink);border-radius:16px;padding:12px 14px 12px 6px;display:flex;gap:6px;align-items:center;position:relative}
 .hero .lv{display:inline-block;font-size:14px;padding:3px 12px;border-radius:12px;border:2px solid var(--ink);background:var(--paper)}
@@ -905,6 +921,15 @@ const H = (() => {
   const termData = () => S.data.terms.find(t => t.name === S.term) || S.data.terms[0];
   const filledOf = (q, students) => students.filter(s => !s.test && (q.scores[s.seat] || '') !== '').length;
 
+  // 作業：有人登記過（started）之後，空白或 x／缺／缺交／0 算缺交；加分作業沒交不算
+  const MISS_RE = /^(x|缺|缺交|0)$/i;
+  const STAMPS = ['A+', 'A', 'A-', 'B', 'C', 'D', '退'];
+  const isBonus = name => ((S.data && S.data.bonusWords) || []).some(k => k && String(name).includes(k));
+  const hwStarted = x => Object.keys(x.scores || {}).length > 0;
+  const hwMiss = (x, seat) => { const v = (x.scores[seat] || '').trim(); return !x.bonus && hwStarted(x) && (v === '' || MISS_RE.test(v)); };
+  const hwDone = (x, seat) => { const v = (x.scores[seat] || '').trim(); return v !== '' && !MISS_RE.test(v); };
+  const seatNo = seat => String(seat).slice(-2);
+
   function start() {
     if (!BOOT.data) {
       $app.innerHTML = msgHTML(ICON.bottle('#F6D27A', '!'), '還沒有可登記的班級', '請老師在中控新增班級。');
@@ -913,7 +938,7 @@ const H = (() => {
     setClass(BOOT.data);
     render();
     document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'visible' && S.screen !== 'entry' && Date.now() - (S.data.fetchedAt || 0) > 60000) refresh(true);
+      if (document.visibilityState === 'visible' && S.screen !== 'entry' && S.screen !== 'hwentry' && Date.now() - (S.data.fetchedAt || 0) > 60000) refresh(true);
     });
   }
 
@@ -930,7 +955,7 @@ const H = (() => {
     const syncCls = S.syncError ? 'sync bad' : (S.syncing ? 'sync busy' : 'sync');
     const syncText = S.syncError ? '有資料還沒同步' : (S.syncing ? '同步中…' : '已同步');
     return '<div class="top"><div class="toprow">' + TH().logo()
-      + '<div style="flex:1;min-width:0"><div class="sub">' + esc((S.data.sem ? S.data.sem + ' ・ ' : '') + S.data.name) + ' 化學</div><h1>' + (ro() ? '小考紀錄' : '小考登記') + '</h1></div>'
+      + '<div style="flex:1;min-width:0"><div class="sub">' + esc((S.data.sem ? S.data.sem + ' ・ ' : '') + S.data.name) + ' 化學</div><h1>' + (S.screen === 'hw' ? (ro() ? '作業紀錄' : '作業登記') : S.screen === 'table' ? '整份成績' : (ro() ? '小考紀錄' : '小考登記')) + '</h1></div>'
       + meChip(isTeacher() ? '老師' : '小老師') + '</div>'
       + '<div class="toprow" style="justify-content:space-between">'
       + '<div class="' + syncCls + '" role="status"><b></b>' + syncText + '</div>'
@@ -940,8 +965,9 @@ const H = (() => {
       + pickersHTML(classes, S.code, 'h') + (ro() ? archivedNote() : '')
       + '<div class="pills small" role="tablist" aria-label="段考">' + S.data.terms.map(t => '<button role="tab" class="pill' + (t.name === S.term ? ' on' : '') + '" data-act="term" data-term="' + esc(t.name) + '">' + esc(t.name) + '</button>').join('') + '</div>'
       + '<div class="pills" role="tablist">'
-      + '<button role="tab" class="pill' + (S.screen === 'home' ? ' on' : '') + '" data-act="go" data-to="home">小考清單</button>'
-      + '<button role="tab" class="pill' + (S.screen === 'table' ? ' on' : '') + '" data-act="go" data-to="table">看整份成績</button>'
+      + '<button role="tab" class="pill' + (S.screen === 'home' ? ' on' : '') + '" data-act="go" data-to="home">小考' + (isTeacher() ? '' : '清單') + '</button>'
+      + (isTeacher() ? '<button role="tab" class="pill' + (S.screen === 'hw' ? ' on' : '') + '" data-act="go" data-to="hw">作業</button>' : '')
+      + '<button role="tab" class="pill' + (S.screen === 'table' ? ' on' : '') + '" data-act="go" data-to="table">' + (isTeacher() ? '整份成績' : '看整份成績') + '</button>'
       + '</div></div>';
   }
 
@@ -991,13 +1017,19 @@ const H = (() => {
   function tableView() {
     const t = termData();
     const qs = t.quizzes.slice().sort((a, b) => a.col - b.col);
-    let h = topBar() + '<div class="pop"><div class="legend"><span><span class="sw"></span> 未登記</span><span>/ 缺考</span>' + (ro() ? '' : '<span>點小考名稱可以修改</span>') + '</div>';
-    if (!qs.length) return h + '<div class="empty">' + esc(t.name) + '還沒有小考。</div></div>';
+    const hws = isTeacher() ? (t.homeworks || []).slice().sort((a, b) => a.col - b.col) : [];
+    let h = topBar() + '<div class="pop"><div class="legend"><span><span class="sw"></span> 未登記</span><span>/ 缺考</span>' + (hws.length ? '<span><span class="sw c"></span> 作業缺交</span>' : '') + (ro() ? '' : '<span>點名稱可以修改</span>') + '</div>';
+    if (!qs.length && !hws.length) return h + '<div class="empty">' + esc(t.name) + '還沒有小考' + (isTeacher() ? '和作業' : '') + '。</div></div>';
     h += '<div class="tbox"><table class="t"><thead><tr><th scope="col">座號 姓名</th>';
     qs.forEach(q => {
       const can = !ro() && (!q.locked || isTeacher()) && !q.pending && !q.failed && !q.tmp;
       h += '<th scope="col">' + (can ? '<button data-act="open" data-id="' + esc(q.id) + '">' + esc(q.name) + '</button>' : esc(q.name) + (q.locked ? '（封）' : '')) + '</th>';
     });
+    hws.forEach(x => {
+      const can = !ro() && !x.pending && !x.failed && !x.tmp;
+      h += '<th scope="col" class="hwh">' + (can ? '<button data-act="hwopen" data-col="' + x.col + '">' + esc(x.name) + '</button>' : esc(x.name)) + '</th>';
+    });
+    if (hws.length) h += '<th scope="col" class="hwh">缺交</th>';
     h += '</tr></thead><tbody>';
     t.students.forEach(s => {
       h += '<tr><th scope="row"><span class="sub">' + esc(s.seat) + '</span> ' + esc(s.name) + '</th>';
@@ -1005,6 +1037,14 @@ const H = (() => {
         const v = q.scores[s.seat] || '';
         h += '<td class="' + (v === '' ? 'none' : (v === '/' ? 'abs' : '')) + '">' + (v === '' ? '—' : esc(v)) + '</td>';
       });
+      let n = 0;
+      hws.forEach(x => {
+        const v = x.scores[s.seat] || '';
+        const m = !s.test && hwMiss(x, s.seat);
+        if (m) n++;
+        h += '<td class="' + (m ? 'miss' : (v === '' ? 'none' : '')) + '">' + (v !== '' ? esc(v) : m ? '缺交' : '—') + '</td>';
+      });
+      if (hws.length) h += '<td class="' + (n ? 'miss cnt' : 'cnt') + '">' + (s.test ? '—' : n) + '</td>';
       h += '</tr>';
     });
     return h + '</tbody></table></div></div>';
@@ -1023,14 +1063,214 @@ const H = (() => {
     return h + '</div>';
   }
 
+  // ---------- 作業（只有老師） ----------
+  function hwView() {
+    const t = termData();
+    const studs = t.students.filter(s => !s.test);
+    const total = studs.length;
+    const hws = (t.homeworks || []).slice().sort((a, b) => b.col - a.col);
+    let h = topBar() + '<div class="list pop">';
+    if (t.missing) return h + '<div class="empty">整合表裡找不到「' + esc(t.name) + '」分頁，請檢查。</div></div>';
+    if (!total) return h + '<div class="empty">這一段還沒有學生名單。<br>請在名單分頁貼上學生，再執行「同步名單」。</div></div>';
+
+    if (hws.length) {
+      const counts = studs.map(s => ({ s: s, n: hws.filter(x => hwMiss(x, s.seat)).length })).filter(x => x.n > 0)
+        .sort((a, b) => b.n - a.n || String(a.s.seat).localeCompare(String(b.s.seat)));
+      h += '<div class="card"><div class="cardhead"><h2>缺交名單</h2><span class="chip" style="background:' + (counts.length ? 'var(--coralT)' : 'var(--green)') + '">' + (counts.length ? counts.length + ' 人有缺交' : '全班交齊') + '</span></div>'
+        + (counts.length ? '<div class="misses">' + counts.map(x => '<span class="miss" style="background:' + (x.n >= 3 ? 'var(--coral)' : 'var(--yellowT)') + '">' + esc(seatNo(x.s.seat)) + ' ' + esc(x.s.name) + ' <b>缺 ' + x.n + '</b></span>').join('') + '</div>'
+          : '<p class="sub" style="margin:8px 0 0">' + esc(t.name) + '的作業都交齊了。</p>') + '</div>';
+    } else {
+      h += '<div class="empty">' + esc(t.name) + (ro() ? '沒有作業紀錄。' : '還沒有作業，<br>按下方「新增作業」登記第一份吧！') + '</div>';
+    }
+
+    hws.forEach(x => {
+      const f = studs.filter(s => x.bonus ? (x.scores[s.seat] || '') !== '' : hwDone(x, s.seat)).length;
+      const miss = x.bonus ? 0 : studs.filter(s => hwMiss(x, s.seat)).length;
+      const done = !x.bonus && hwStarted(x) && miss === 0;
+      const pct = total ? Math.round(f / total * 100) : 0;
+      let chip, bg;
+      if (x.pending) { chip = '同步中…'; bg = 'var(--yellowT)'; }
+      else if (x.failed) { chip = '未同步'; bg = 'var(--coral)'; }
+      else if (x.bonus) { chip = '加分作業'; bg = 'var(--yellow)'; }
+      else if (!hwStarted(x)) { chip = '還沒登記'; bg = '#fff'; }
+      else if (done) { chip = '全交齊'; bg = 'var(--green)'; }
+      else { chip = '缺交 ' + miss + ' 人'; bg = 'var(--coralT)'; }
+      const tally = {};
+      studs.forEach(s => { const v = (x.scores[s.seat] || '').trim(); if (v) tally[v] = (tally[v] || 0) + 1; });
+      const dist = Object.keys(tally).sort((a, b) => tally[b] - tally[a]).slice(0, 6);
+      h += '<div class="card"><div class="cardhead"><div><h2>' + esc(x.name) + '</h2>'
+        + '<div class="sub" style="font-size:15px;margin-top:2px">' + (x.bonus ? '有登記 ' + f + ' 人（沒交不算缺交）' : '已交 ' + f + ' / ' + total + ' 人') + '</div></div>'
+        + '<span class="chip" style="background:' + bg + '">' + chip + '</span></div>'
+        + (TH().bar ? TH().bar(f, total, done) : '<div class="bar"><i style="width:' + pct + '%;background:' + (done ? 'var(--green)' : 'var(--yellow)') + '"></i></div>')
+        + (dist.length ? '<div class="dist">' + dist.map(v => '<span>' + esc(v) + ' × ' + tally[v] + '</span>').join('') + '</div>' : '')
+        + '<div class="acts">';
+      if (x.failed) h += '<button class="btn grow c" data-act="hwretry" data-col="' + x.col + '">重新加熱（再傳一次）</button>';
+      else if (ro()) h += '<div class="sealed">' + ICON.lock + '已封存，只能查看</div>';
+      else h += '<button class="btn grow w" data-act="hwopen" data-col="' + x.col + '"' + (x.pending ? ' disabled' : '') + '>' + (!hwStarted(x) ? '開始登記' : (done ? '查看／修改' : '繼續登記')) + '</button>';
+      h += '</div></div>';
+    });
+    h += '<p class="sub" style="margin:0;text-align:center">網頁和整合表同步，在試算表打的成績這裡也看得到</p></div>';
+    if (!ro()) h += '<button class="fab" data-act="hwnew">' + ICON.plus + '新增作業</button>';
+    return h;
+  }
+
+  const hwKey = e => 'hwdraft:' + S.code + ':' + S.term + ':' + (e.origName || 'new');
+
+  function openHw(col) {
+    if (ro() || !isTeacher()) return;
+    const t = termData();
+    const x = col !== null ? (t.homeworks || []).find(o => String(o.col) === String(col)) : null;
+    if (col !== null && (!x || x.pending || x.tmp)) return;
+    const orig = x ? Object.assign({}, x.scores) : {};
+    S.hwEdit = { col: x ? x.col : null, name: x ? x.name : '', origName: x ? x.name : '', orig: orig, draft: Object.assign({}, orig), students: t.students.slice(), stamp: store.get('hw_stamp') || 'A' };
+    if (!STAMPS.includes(S.hwEdit.stamp) && S.hwEdit.stamp !== '') S.hwEdit.stamp = 'A';
+    const saved = store.get(hwKey(S.hwEdit));
+    if (saved && saved.draft) {
+      Object.assign(S.hwEdit.draft, saved.draft);
+      if (saved.name) S.hwEdit.name = saved.name;
+      setTimeout(() => toast('已恢復上次還沒儲存的輸入'), 50);
+    }
+    S.screen = 'hwentry';
+    renderHwEntry();
+    window.scrollTo(0, 0);
+    if (!x && !S.hwEdit.name) setTimeout(() => { const n = document.getElementById('hwname'); if (n) n.focus(); }, 80);
+  }
+
+  function renderHwEntry() {
+    const e = S.hwEdit;
+    let h = '<div class="ehead"><div class="toprow"><button class="back" data-act="hwcancel" aria-label="返回">' + ICON.back + '</button>'
+      + '<div style="flex:1"><label for="hwname" class="sub" style="font-size:13px">作業名稱' + (e.origName ? '（可修改）' : '（例：講義3-1、習作2-4）') + '</label>'
+      + '<input id="hwname" class="qname" maxlength="30" value="' + esc(e.name) + '" autocomplete="off" placeholder="輸入作業名稱"></div>'
+      + '<span class="sub">' + esc(S.term) + '</span></div><div class="prog" id="hwprog"></div>'
+      + '<div class="stamps" role="group" aria-label="點名字時蓋上的成績"><span class="sub">選好成績，點學生名字就蓋上去；再點一次取消</span>'
+      + STAMPS.concat(['']).map(v => '<button class="stamp' + (e.stamp === v ? ' on' : '') + '" data-act="stamp" data-v="' + esc(v) + '" aria-pressed="' + (e.stamp === v) + '">' + (v === '' ? '清除' : esc(v)) + '</button>').join('')
+      + '</div></div><div class="rows pop">';
+    e.students.forEach((s, i) => {
+      h += '<div class="row"><span class="seat">' + esc(s.seat) + '</span><button class="hwtap" data-act="hwtap" data-i="' + i + '">' + esc(s.name) + (s.test ? '<span class="tip">（測試）</span>' : '') + '</button>'
+        + '<input id="hw-' + i + '" class="score hwin" data-i="' + i + '" enterkeyhint="next" autocomplete="off" autocapitalize="characters" placeholder="成績" aria-label="' + esc(s.name) + ' 的成績" value="' + esc(e.draft[s.seat] || '') + '"></div>'
+        + '<div class="err" id="hwerr-' + i + '" hidden>太長了！最多 10 個字</div>';
+    });
+    h += '</div><div class="foot"><button class="btn" style="width:100px" data-act="hwcancel">取消</button><button class="btn grow c" id="hwsave" data-act="hwsave"></button></div>';
+    $app.innerHTML = h;
+    e.students.forEach((s, i) => paintHwRow(i));
+    paintHwProgress();
+  }
+
+  function paintHwRow(i) {
+    const e = S.hwEdit;
+    const v = (e.draft[e.students[i].seat] || '').trim();
+    const inp = document.getElementById('hw-' + i);
+    const bad = isBad(v);
+    inp.className = 'score hwin' + (v === '' ? ' empty' : bad ? ' bad' : MISS_RE.test(v) ? ' miss' : '');
+    inp.setAttribute('aria-invalid', bad ? 'true' : 'false');
+    document.getElementById('hwerr-' + i).hidden = !bad;
+  }
+
+  function paintHwProgress() {
+    const e = S.hwEdit;
+    const bonus = isBonus(e.name);
+    const studs = e.students.filter(s => !s.test);
+    const total = studs.length;
+    const filled = studs.filter(s => (e.draft[s.seat] || '').trim() !== '').length;
+    const left = total - filled;
+    const bad = e.students.some(s => isBad(e.draft[s.seat]));
+    const p = document.getElementById('hwprog');
+    p.className = 'prog' + (left && !bonus ? '' : ' done');
+    p.innerHTML = bonus ? '<span>加分作業：沒交不算缺交（' + filled + ' 人有登記）</span>'
+      : left ? '<span>還有 ' + left + ' 人空白（' + filled + '/' + total + '），存檔後算缺交</span><button data-act="hwjump">跳到空白</button>' : '<span>全班都登記了！</span>';
+    const sb = document.getElementById('hwsave');
+    const nameOk = e.name.trim() !== '';
+    sb.disabled = bad || !nameOk;
+    sb.textContent = bad ? '有成績太長了' : !nameOk ? '請輸入作業名稱' : '儲存';
+  }
+
+  const saveHwDraft = () => store.set(hwKey(S.hwEdit), { draft: S.hwEdit.draft, name: S.hwEdit.name, at: Date.now() });
+
+  function hwDirty() {
+    const e = S.hwEdit;
+    return e && (e.name.trim() !== e.origName || e.students.some(s => (e.draft[s.seat] || '').trim() !== (e.orig[s.seat] || '').trim()));
+  }
+
+  function leaveHw() { S.hwEdit = null; S.screen = 'hw'; render(); }
+
+  function saveHw() {
+    const e = S.hwEdit;
+    const name = e.name.trim();
+    if (!name || e.students.some(s => isBad(e.draft[s.seat]))) return;
+    const t = termData();
+    const dup = (t.homeworks || []).some(o => o.name === name && String(o.col) !== String(e.col));
+    if (dup) { toast(S.term + '已經有「' + name + '」了，請換個名稱', { bad: true }); return; }
+    const changes = [];
+    e.students.forEach(s => {
+      const o = (e.orig[s.seat] || '').trim();
+      const n = (e.draft[s.seat] || '').trim();
+      if (o !== n) changes.push({ seat: s.seat, old: o, new: n });
+    });
+    store.del(hwKey(e));
+    if (e.origName && !changes.length && name === e.origName) return leaveHw();
+    const scores = {};
+    e.students.forEach(s => { const v = (e.draft[s.seat] || '').trim(); if (v) scores[s.seat] = v; });
+    let x;
+    if (!e.origName) {
+      x = { col: 9999, tmp: true, name: name, bonus: isBonus(name), scores: scores };
+      t.homeworks = t.homeworks || [];
+      t.homeworks.push(x);
+    } else {
+      x = t.homeworks.find(o => String(o.col) === String(e.col));
+      if (!x) return leaveHw();
+      x.name = name; x.scores = scores; x.bonus = isBonus(name);
+    }
+    x.job = { code: S.code, term: S.term, col: e.col, origName: e.origName, name: name, changes: changes };
+    S.hwEdit = null; S.screen = 'hw';
+    render();
+    window.scrollTo(0, 0);
+    sendHw(x);
+  }
+
+  function sendHw(x) {
+    const j = x.job;
+    x.pending = true; x.failed = null;
+    S.syncing++; S.syncError = false;
+    rerender();
+    api('saveHomework', { code: j.code, term: j.term, col: j.col, origName: j.origName, name: j.name, changes: j.changes }).then(r => {
+      S.syncing--;
+      const t = S.cache[j.code] && S.cache[j.code].terms.find(o => o.name === j.term);
+      if (t) {
+        const keep = (t.homeworks || []).filter(o => o !== x && (o.pending || o.failed));
+        t.homeworks = r.homeworks.slice();
+        keep.forEach(o => {
+          if (o.tmp) t.homeworks.push(o);
+          else { const i = t.homeworks.findIndex(n => n.name === ((o.job && o.job.origName) || o.name)); if (i >= 0) t.homeworks[i] = o; }
+        });
+      }
+      if (r.conflicts && r.conflicts.length) showHwConflicts(r.saved, r.conflicts);
+      else toast('作業已登記「' + j.name + '」');
+      rerender();
+    }).catch(err => {
+      S.syncing--;
+      x.pending = false; x.failed = err.message; S.syncError = true;
+      toast('反應中斷：' + err.message, { bad: true, label: '重新加熱', fn: () => sendHw(x) });
+      rerender();
+    });
+  }
+
+  function showHwConflicts(saved, list) {
+    const t = termData();
+    const nameOf = seat => (t.students.find(s => s.seat === seat) || {}).name || '';
+    modal('<h2>試算表剛好也有人改了</h2><p>這幾格在你登記的時候被改過，系統先保留試算表上的成績：</p><ul>'
+      + list.map(c => '<li>' + esc(c.seat) + ' ' + esc(nameOf(c.seat)) + '：試算表「' + esc(c.server || '空白') + '」，你打的「' + esc(c.mine || '空白') + '」</li>').join('')
+      + '</ul><div class="mbtns"><button class="btn" data-act="mclose">知道了</button>' + (saved ? '<button class="btn y" data-act="hwmopen" data-col="' + saved.col + '">打開再看一次</button>' : '') + '</div>');
+  }
+
   function render() {
-    if (S.screen === 'mine') return; if (S.screen === 'entry') return renderEntry();
+    if (S.screen === 'mine') return; if (S.screen === 'entry') return renderEntry(); if (S.screen === 'hwentry') return renderHwEntry();
+    if (S.screen === 'hw' && !isTeacher()) S.screen = 'home';
     const y = window.scrollY;
-    $app.innerHTML = S.screen === 'table' ? tableView() : S.screen === 'trash' ? trashView() : homeView();
+    $app.innerHTML = S.screen === 'table' ? tableView() : S.screen === 'trash' ? trashView() : S.screen === 'hw' ? hwView() : homeView();
     if (S.keep) window.scrollTo(0, y);
     S.keep = false;
   }
-  function rerender() { if (S.screen === 'entry') return; S.keep = true; render(); }
+  function rerender() { if (S.screen === 'entry' || S.screen === 'hwentry') return; S.keep = true; render(); }
 
   // ---------- 登記 ----------
   const draftKey = id => 'draft:' + S.code + ':' + S.term + ':' + (id || 'new');
@@ -1256,6 +1496,11 @@ const H = (() => {
           if (q.tmp) nt.quizzes.push(q);
           else { const i = nt.quizzes.findIndex(x => x.id === q.id); if (i >= 0) nt.quizzes[i] = q; }
         });
+        (ot.homeworks || []).filter(x => x.pending || x.failed).forEach(x => {
+          nt.homeworks = nt.homeworks || [];
+          if (x.tmp) nt.homeworks.push(x);
+          else { const i = nt.homeworks.findIndex(n => n.name === ((x.job && x.job.origName) || x.name)); if (i >= 0) nt.homeworks[i] = x; }
+        });
       });
       if (S.code === code) setClass(d); else S.cache[code] = d;
       if (!silent) toast('已更新成最新資料');
@@ -1300,6 +1545,29 @@ const H = (() => {
       else { store.del(draftKey(S.edit.id)); S.edit = null; S.screen = 'home'; render(); }
     },
     leave: () => { closeModal(); S.edit = null; S.screen = 'home'; render(); },
+    hwnew: () => openHw(null),
+    hwopen: d => openHw(d.col),
+    hwmopen: d => { closeModal(); openHw(d.col); },
+    hwretry: d => { const x = (termData().homeworks || []).find(o => String(o.col) === String(d.col)); if (x && x.job) sendHw(x); },
+    hwsave: () => saveHw(),
+    hwcancel: () => {
+      if (hwDirty()) modal('<h2>不儲存就離開？</h2><p>剛剛登記的作業已經暫存在這支手機，下次打開會自動恢復。</p><div class="mbtns"><button class="btn" data-act="mclose">繼續登記</button><button class="btn y" data-act="hwleave">先離開</button></div>');
+      else { store.del(hwKey(S.hwEdit)); leaveHw(); }
+    },
+    hwleave: () => { closeModal(); leaveHw(); },
+    stamp: d => {
+      const e = S.hwEdit; if (!e) return;
+      e.stamp = d.v; store.set('hw_stamp', d.v);
+      document.querySelectorAll('.stamp').forEach(b => { const on = b.dataset.v === d.v; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+    },
+    hwtap: d => {
+      const e = S.hwEdit; if (!e) return;
+      const i = Number(d.i), seat = e.students[i].seat;
+      e.draft[seat] = (e.stamp === '' || (e.draft[seat] || '') === e.stamp) ? '' : e.stamp;
+      document.getElementById('hw-' + i).value = e.draft[seat];
+      paintHwRow(i); paintHwProgress(); saveHwDraft();
+    },
+    hwjump: () => { const e = S.hwEdit; const i = e.students.findIndex(s => !s.test && (e.draft[s.seat] || '').trim() === ''); if (i >= 0) { const el = document.getElementById('hw-' + i); el.focus(); el.scrollIntoView({ block: 'center', behavior: 'smooth' }); } },
     jump: () => { const e = S.edit; const i = e.students.findIndex(s => !s.test && (e.draft[s.seat] || '') === ''); if (i >= 0) focusRow(i); },
     absent: d => {
       const e = S.edit, i = Number(d.i), seat = e.students[i].seat;
@@ -1310,6 +1578,17 @@ const H = (() => {
   };
 
   function onInput(el) {
+    if (S.hwEdit && S.screen === 'hwentry') {
+      if (el.id === 'hwname') { S.hwEdit.name = el.value; paintHwProgress(); saveHwDraft(); }
+      else if (el.classList.contains('hwin')) {
+        const i = Number(el.dataset.i);
+        const v = el.value.replace(/\s/g, '').replace(/[０-９．＋－Ａ-Ｚａ-ｚ]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0)).replace(/[a-z]/g, c => c.toUpperCase());
+        if (v !== el.value) el.value = v;
+        S.hwEdit.draft[S.hwEdit.students[i].seat] = v;
+        paintHwRow(i); paintHwProgress(); saveHwDraft();
+      }
+      return;
+    }
     if (!S.edit) return;
     if (el.id === 'qname') { S.edit.name = el.value; paintProgress(); saveDraft(); }
     else if (el.classList.contains('score')) {
@@ -1323,6 +1602,12 @@ const H = (() => {
 
   function onKey(ev) {
     const el = ev.target;
+    if (ev.key === 'Enter' && el.classList && el.classList.contains('hwin')) {
+      ev.preventDefault();
+      const nx = document.getElementById('hw-' + (Number(el.dataset.i) + 1));
+      if (nx) { nx.focus(); nx.scrollIntoView({ block: 'center', behavior: 'smooth' }); } else document.getElementById('hwsave').focus();
+      return;
+    }
     if (ev.key === 'Enter' && el.classList && el.classList.contains('score')) {
       ev.preventDefault();
       if (!focusRow(Number(el.dataset.i) + 1)) document.getElementById('savebtn').focus();
