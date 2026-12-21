@@ -194,7 +194,7 @@ const store = {
   del(k){ try { localStorage.removeItem(k); } catch(e){} }
 };
 const isBad = v => String(v == null ? '' : v).trim().length > 10;
-const today = () => { const d = new Date(); return String(d.getMonth()+1).padStart(2,'0') + '/' + String(d.getDate()).padStart(2,'0'); };
+const THEMES = { titration: { vars: { '--ink': '#3E3A39', '--paper': '#FFFCF6', '--sub': '#6B6462', '--line': '#E9E2D6', '--coral': '#F2A497', '--yellow': '#F6D27A', '--water': '#A8D3E6', '--green': '#B9DAA5', '--coralT': '#FCE6E1', '--yellowT': '#FDF1CF', '--waterT': '#E6F3F8', '--greenT': '#EAF4E3' }, splashTitle: '滴定中…', splashText: '正在讀取你的資料，快到終點了', splashIcon: () => ICON.titration, logo: () => ICON.flask, chipPart: '未登記完', chipDone: '已完成', chipSeal: '已密封', sealText: '已密封保存，不能修改', lost: '遺失', legend: '試紙色：', lostLegend: '／遺失＝缺考' }, spectrum: { vars: { '--ink': '#2B2A3D', '--paper': '#F7F6FB', '--sub': '#5E5C70', '--line': '#E2E0EC', '--coral': '#F29A8E', '--yellow': '#8FD0DE', '--water': '#9DA8EC', '--green': '#B9A6E6', '--coralT': '#FBE3DF', '--yellowT': '#DDF1F5', '--waterT': '#E3E6FA', '--greenT': '#EEE4F6' }, splashTitle: '電子躍遷中…', splashText: '正在讀取你的資料，光子馬上抵達偵測器', splashIcon: () => '<svg width="190" height="190" viewBox="0 0 220 220" aria-hidden="true"><circle cx="110" cy="110" r="26" fill="none" stroke="#2B2A3D" stroke-width="3"/><circle cx="110" cy="110" r="50" fill="none" stroke="#2B2A3D" stroke-width="3"/><circle cx="110" cy="110" r="76" fill="none" stroke="#8D8FB8" stroke-width="3" stroke-dasharray="4 6"/><circle cx="110" cy="110" r="102" fill="none" stroke="#8D8FB8" stroke-width="3" stroke-dasharray="2 8"/><circle cx="110" cy="110" r="12" fill="#E8705F" stroke="#2B2A3D" stroke-width="3"/><g class="th-orbit"><circle cx="110" cy="34" r="10" fill="#4FB0C6" stroke="#2B2A3D" stroke-width="3"/></g><path class="th-glow" d="M150 64 q6 -8 12 0 t12 0 t12 0" fill="none" stroke="#E8705F" stroke-width="4" stroke-linecap="round"/></svg>', logo: () => '<svg width="56" height="56" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="8" fill="none" stroke="#2B2A3D" stroke-width="2.5"/><circle cx="22" cy="22" r="17" fill="none" stroke="#2B2A3D" stroke-width="2.5"/><circle cx="22" cy="22" r="4" fill="#E8705F"/><circle cx="22" cy="5" r="4" fill="#4FB0C6" stroke="#2B2A3D" stroke-width="2"/></svg>', chipPart: '激發中', chipDone: '已發光', chipSeal: '已封存', sealText: '回到基態，不能再修改', lost: '暗線', legend: '譜線色：', lostLegend: '／暗線＝缺考', auto: m => m === 0 ? { level: 1, label: 'n = 1 基態', title: '作業都交齊了', text: '能量最低、最穩定，繼續保持這個軌域！' } : m <= 2 ? { level: 3, label: 'n = 2 激發態', title: '還有 ' + m + ' 份作業沒交', text: '電子被激發了，補交作業就能回到基態。' } : m <= 5 ? { level: 4, label: 'n = 3 高能階', title: '缺交 ' + m + ' 份作業！', text: '越跳越高，再不補交就要游離了。' } : { level: 5, label: 'n = ∞ 游離', title: '作業幾乎全缺', text: '電子快飛走了，請立刻找老師。' }, hero: lv => { const y = lv >= 5 ? 20 : lv === 4 ? 44 : lv === 3 ? 70 : 104; return '<svg width="104" height="120" viewBox="0 0 104 120" aria-hidden="true" style="flex:none"><line x1="8" y1="20" x2="96" y2="20" stroke="#8D8FB8" stroke-width="2" stroke-dasharray="3 4"/><line x1="8" y1="44" x2="96" y2="44" stroke="#8D8FB8" stroke-width="2"/><line x1="8" y1="70" x2="96" y2="70" stroke="#8D8FB8" stroke-width="2"/><line x1="8" y1="104" x2="96" y2="104" stroke="#2B2A3D" stroke-width="3"/><text x="96" y="15" text-anchor="end" font-size="11" fill="#5E5C70">∞</text><text x="96" y="39" text-anchor="end" font-size="11" fill="#5E5C70">n=3</text><text x="96" y="65" text-anchor="end" font-size="11" fill="#5E5C70">n=2</text><text x="96" y="99" text-anchor="end" font-size="11" fill="#2B2A3D">n=1</text>' + (y < 104 ? '<path d="M40 102 V' + (y + 12) + '" stroke="#E8705F" stroke-width="3" stroke-dasharray="4 3"/>' : '') + '<g class="' + (lv >= 4 ? 'shake' : '') + '"><circle cx="40" cy="' + y + '" r="10" fill="#4FB0C6" stroke="#2B2A3D" stroke-width="3"/><circle cx="37" cy="' + (y - 2) + '" r="1.6" fill="#2B2A3D"/><circle cx="43" cy="' + (y - 2) + '" r="1.6" fill="#2B2A3D"/></g></svg>'; } }, battery: { vars: { '--ink': '#33302E', '--paper': '#FBF8F3', '--sub': '#5C5754', '--line': '#E6DFD5', '--coral': '#EE9A8A', '--yellow': '#F3CF6B', '--water': '#8DBCE3', '--green': '#9CCF98', '--coralT': '#FBE2DC', '--yellowT': '#FCF2D3', '--waterT': '#E1EEF8', '--greenT': '#E5F3E4' }, splashTitle: '放電中…', splashText: '電子正從鋅流向銅，你的資料馬上送達', splashIcon: () => '<svg width="260" height="200" viewBox="0 0 300 230" aria-hidden="true"><path class="th-flow" d="M78 96 V30 H222 V96" fill="none" stroke="#33302E" stroke-width="4" stroke-dasharray="8 4" stroke-linecap="round"/><circle class="th-glow" cx="150" cy="30" r="16" fill="#F3CF6B" stroke="#33302E" stroke-width="3"/><path d="M30 120 V200 a12 12 0 0 0 12 12 H114 a12 12 0 0 0 12 -12 V120" fill="#FFFFFF" stroke="#33302E" stroke-width="3.5"/><rect x="33" y="150" width="90" height="58" rx="8" fill="#E9ECEF"/><path d="M174 120 V200 a12 12 0 0 0 12 12 H258 a12 12 0 0 0 12 -12 V120" fill="#FFFFFF" stroke="#33302E" stroke-width="3.5"/><rect x="177" y="150" width="90" height="58" rx="8" fill="#BFD9EE"/><path d="M104 176 V122 Q150 84 196 122 V176" fill="none" stroke="#33302E" stroke-width="20" stroke-linecap="round"/><path d="M104 176 V122 Q150 84 196 122 V176" fill="none" stroke="#F3CF6B" stroke-width="13" stroke-linecap="round"/><rect x="68" y="94" width="20" height="100" rx="4" fill="#AEB4BC" stroke="#33302E" stroke-width="3"/><rect x="212" y="94" width="20" height="100" rx="4" fill="#D4875A" stroke="#33302E" stroke-width="3"/><text x="78" y="226" text-anchor="middle" font-size="14" fill="#33302E">Zn</text><text x="222" y="226" text-anchor="middle" font-size="14" fill="#33302E">Cu</text></svg>', logo: () => '<svg width="56" height="56" viewBox="0 0 44 44" aria-hidden="true"><rect x="6" y="12" width="28" height="20" rx="4" fill="#FFFFFF" stroke="#33302E" stroke-width="2.5"/><rect x="34" y="18" width="4" height="8" rx="1" fill="#33302E"/><rect x="10" y="16" width="14" height="12" rx="2" fill="#9CCF98"/></svg>', chipPart: '充電中', chipDone: '充飽了', chipSeal: '已封裝', sealText: '電池已封裝，不能再修改', lost: '斷路', legend: '電量色：', lostLegend: '／斷路＝缺考', auto: m => m === 0 ? { level: 1, label: '滿電 1.10 V', title: '作業都交齊了', text: '電壓穩定，繼續保持！' } : m <= 2 ? { level: 3, label: '電量偏低', title: '還有 ' + m + ' 份作業沒交', text: '鹽橋快乾了，補交作業就能恢復電壓。' } : m <= 5 ? { level: 4, label: '快沒電了', title: '缺交 ' + m + ' 份作業！', text: '電壓一直掉，快點補交充電。' } : { level: 5, label: '短路', title: '作業幾乎全缺', text: '電池短路了，請立刻找老師。' }, hero: lv => { const n = lv >= 5 ? 0 : lv === 4 ? 1 : lv === 3 ? 2 : 3; const col = n >= 3 ? '#9CCF98' : n === 2 ? '#F3CF6B' : '#EE9A8A'; const cells = [86, 56, 26].map((yy, i) => i < n ? '<rect x="22" y="' + yy + '" width="52" height="26" rx="5" fill="' + col + '"/>' : '<rect x="22" y="' + yy + '" width="52" height="26" rx="5" fill="none" stroke="#C9C2B8" stroke-width="2" stroke-dasharray="4 3"/>').join(''); return '<svg width="96" height="128" viewBox="0 0 96 128" aria-hidden="true" style="flex:none"><rect x="34" y="4" width="28" height="12" rx="3" fill="#33302E"/><g class="' + (lv >= 4 ? 'shake' : '') + '"><rect x="14" y="14" width="68" height="108" rx="12" fill="#FFFFFF" stroke="#33302E" stroke-width="3.5"/>' + cells + '<circle cx="38" cy="70" r="2.6" fill="#33302E"/><circle cx="58" cy="70" r="2.6" fill="#33302E"/><path d="' + (n >= 3 ? 'M41 77 q7 6 14 0' : n === 2 ? 'M41 79 h14' : 'M41 81 q7 -6 14 0') + '" fill="none" stroke="#33302E" stroke-width="2.6" stroke-linecap="round"/></g>' + (n === 0 ? '<path d="M70 6 l-8 14 h8 l-6 14" fill="none" stroke="#EE9A8A" stroke-width="4" stroke-linejoin="round"/>' : '') + '</svg>'; } } }; let CUR_THEME = 'titration'; const TH = () => THEMES[CUR_THEME] || THEMES.titration; function setTheme(name) { if (!THEMES[name]) name = 'titration'; CUR_THEME = name; const v = THEMES[name].vars; Object.keys(v).forEach(k => document.documentElement.style.setProperty(k, v[k])); try { document.querySelector('meta[name=theme-color]').setAttribute('content', v['--paper']); } catch (e) {} store.set('chem_theme', name); } document.head.insertAdjacentHTML('beforeend', '<style>@keyframes thOrbit{to{transform:rotate(360deg)}}@keyframes thGlow{0%,100%{opacity:.35}50%{opacity:1}}@keyframes thFlow{from{stroke-dashoffset:24}to{stroke-dashoffset:0}}.th-orbit{transform-origin:110px 110px;animation:thOrbit 3.6s linear infinite}.th-glow{animation:thGlow 1.8s ease-in-out infinite}.th-flow{animation:thFlow .9s linear infinite}@media (prefers-reduced-motion: reduce){.th-orbit,.th-glow,.th-flow{animation:none}}</style>'); setTheme(store.get('chem_theme') || 'titration'); const today = () => { const d = new Date(); return String(d.getMonth()+1).padStart(2,'0') + '/' + String(d.getDate()).padStart(2,'0'); };
 
 const ICON = {
   back: '<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg>',
@@ -357,7 +357,7 @@ async function api(action, args, retried) {
 // 開場
 // ======================================================
 function splash(text) {
-  $app.innerHTML = msgHTML(ICON.titration, '滴定中…', text || '正在讀取你的資料，快到終點了');
+  $app.innerHTML = msgHTML(TH().splashIcon(), TH().splashTitle, text || TH().splashText);
 }
 
 const IN_APP = (() => { const ua = navigator.userAgent || ''; if (/\bLine\//i.test(ua)) return 'LINE'; if (/FBAN|FBAV|FB_IAB/i.test(ua)) return 'Facebook'; if (/Instagram/i.test(ua)) return 'Instagram'; if (/MicroMessenger/i.test(ua)) return '微信'; return ''; })(); if (IN_APP === 'LINE' && !/[?&]openExternalBrowser=1/.test(location.search)) { try { const u = new URL(location.href); u.searchParams.set('openExternalBrowser', '1'); location.replace(u.toString()); } catch (e) {} } function showInApp() { const url = location.origin + location.pathname; $app.innerHTML = msgHTML(ICON.bottle('#F6D27A', '!'), '請換瀏覽器開啟', '在 ' + IN_APP + ' 裡面不能用 Google 登入。請點右上角「⋯」選「用瀏覽器開啟」，或複製網址貼到 Chrome／Safari。', '<button class="btn c" style="min-width:220px" id="copyurl">複製網址</button><p class="sub" style="word-break:break-all">' + esc(url) + '</p>'); document.getElementById('copyurl').onclick = async e => { try { await navigator.clipboard.writeText(url); e.target.textContent = '已複製 ✓'; } catch (err) { e.target.textContent = '請長按下方網址複製'; } }; } async function boot() { if (IN_APP) return showInApp();
@@ -409,7 +409,7 @@ const H = (() => {
   const S = { screen: 'home', code: null, data: null, cache: {}, term: null, edit: null, syncing: 0, syncError: false };
   const isTeacher = () => BOOT.user && BOOT.user.role === 'teacher';
   const termData = () => S.data.terms.find(t => t.name === S.term) || S.data.terms[0];
-  const filledOf = (q, students) => students.filter(s => (q.scores[s.seat] || '') !== '').length;
+  const filledOf = (q, students) => students.filter(s => !s.test && (q.scores[s.seat] || '') !== '').length;
 
   function start() {
     if (!BOOT.data) {
@@ -424,7 +424,7 @@ const H = (() => {
   }
 
   function setClass(d) {
-    S.cache[d.code] = d;
+    S.cache[d.code] = d; if (d.theme) setTheme(d.theme);
     const keep = S.code === d.code && S.term;
     S.code = d.code;
     S.data = d;
@@ -435,7 +435,7 @@ const H = (() => {
     const classes = BOOT.user.classes || [];
     const syncCls = S.syncError ? 'sync bad' : (S.syncing ? 'sync busy' : 'sync');
     const syncText = S.syncError ? '有資料還沒同步' : (S.syncing ? '同步中…' : '已同步');
-    return '<div class="top"><div class="toprow">' + ICON.flask
+    return '<div class="top"><div class="toprow">' + TH().logo()
       + '<div style="flex:1;min-width:0"><div class="sub">' + esc(S.data.name) + ' 化學</div><h1>小考登記</h1></div>'
       + meChip(isTeacher() ? '老師' : '小老師') + '</div>'
       + '<div class="toprow" style="justify-content:space-between">'
@@ -453,7 +453,7 @@ const H = (() => {
 
   function homeView() {
     const t = termData();
-    const total = t.students.length;
+    const total = t.students.filter(s => !s.test).length;
     const qs = t.quizzes.slice().sort((a, b) => b.col - a.col);
     let h = topBar() + '<div class="list pop">';
     if (t.missing) h += '<div class="empty">整合表裡找不到「' + esc(t.name) + '」分頁，請老師檢查。</div>';
@@ -467,9 +467,9 @@ const H = (() => {
       let chip, chipBg;
       if (q.pending) { chip = '同步中…'; chipBg = 'var(--yellowT)'; }
       else if (q.failed) { chip = '未同步'; chipBg = 'var(--coral)'; }
-      else if (q.locked) { chip = '已密封'; chipBg = 'var(--water)'; }
-      else if (done) { chip = '已完成'; chipBg = 'var(--green)'; }
-      else { chip = '未登記完'; chipBg = 'var(--yellow)'; }
+      else if (q.locked) { chip = TH().chipSeal; chipBg = 'var(--water)'; }
+      else if (done) { chip = TH().chipDone; chipBg = 'var(--green)'; }
+      else { chip = TH().chipPart; chipBg = 'var(--yellow)'; }
       const label = f === 0 ? '開始登記' : (done ? '查看／修改' : '繼續登記');
       const canEdit = !q.locked || isTeacher();
       const dis = q.pending ? ' disabled' : '';
@@ -479,7 +479,7 @@ const H = (() => {
         + '<span class="chip" style="background:' + chipBg + '">' + chip + '</span></div>'
         + '<div class="bar"><i style="width:' + pct + '%;background:' + (done ? 'var(--green)' : 'var(--yellow)') + '"></i></div><div class="acts">';
       if (q.failed) h += '<button class="btn grow c" data-act="retry" data-id="' + esc(q.id) + '">重新加熱（再傳一次）</button>';
-      else if (!canEdit) h += '<div class="sealed">' + ICON.lock + '已密封保存，不能修改</div>';
+      else if (!canEdit) h += '<div class="sealed">' + ICON.lock + TH().sealText + '</div>';
       else {
         h += '<button class="btn grow w" data-act="open" data-id="' + esc(q.id) + '"' + dis + '>' + label + '</button>';
         if (isTeacher()) h += '<button class="btn icon" data-act="lock" data-id="' + esc(q.id) + '" aria-label="' + (q.locked ? '解除密封' : '密封') + '"' + dis + (q.locked ? ' style="background:var(--water)"' : '') + '>' + ICON.lock + '</button>';
@@ -565,7 +565,7 @@ const H = (() => {
       + '<input id="qname" class="qname" maxlength="30" value="' + esc(e.name) + '" autocomplete="off"></div>'
       + '<span class="sub">' + esc(e.date) + '</span></div><div class="prog" id="prog"></div></div><div class="rows pop">';
     e.students.forEach((s, i) => {
-      h += '<div class="row"><span class="seat">' + esc(s.seat) + '</span><label for="in-' + i + '">' + esc(s.name) + '</label>'
+      h += '<div class="row"><span class="seat">' + esc(s.seat) + '</span><label for="in-' + i + '">' + esc(s.name) + (s.test ? '（測試）' : '') + '</label>'
         + '<input id="in-' + i + '" class="score" data-i="' + i + '" inputmode="decimal" enterkeyhint="next" autocomplete="off" placeholder="分數" value="' + esc(e.draft[s.seat] || '') + '">'
         + '<button class="absbtn" data-act="absent" data-i="' + i + '" aria-pressed="false">缺考</button></div>'
         + '<div class="err" id="err-' + i + '" hidden>太長了！最多 10 個字，缺考請按「缺考」</div>';
@@ -591,8 +591,8 @@ const H = (() => {
 
   function paintProgress() {
     const e = S.edit;
-    const total = e.students.length;
-    const filled = e.students.filter(s => (e.draft[s.seat] || '') !== '').length;
+    const total = e.students.filter(s => !s.test).length;
+    const filled = e.students.filter(s => !s.test && (e.draft[s.seat] || '') !== '').length;
     const left = total - filled;
     const bad = e.students.some(s => isBad(e.draft[s.seat]));
     const p = document.getElementById('prog');
@@ -800,7 +800,7 @@ const H = (() => {
       else { store.del(draftKey(S.edit.id)); S.edit = null; S.screen = 'home'; render(); }
     },
     leave: () => { closeModal(); S.edit = null; S.screen = 'home'; render(); },
-    jump: () => { const e = S.edit; const i = e.students.findIndex(s => (e.draft[s.seat] || '') === ''); if (i >= 0) focusRow(i); },
+    jump: () => { const e = S.edit; const i = e.students.findIndex(s => !s.test && (e.draft[s.seat] || '') === ''); if (i >= 0) focusRow(i); },
     absent: d => {
       const e = S.edit, i = Number(d.i), seat = e.students[i].seat;
       e.draft[seat] = e.draft[seat] === '/' ? '' : '/';
@@ -829,7 +829,7 @@ const H = (() => {
     }
   }
 
-  return { start: start, home: () => { S.screen = 'home'; render(); }, ACT: ACT, onInput: onInput, onKey: onKey, switchClass: switchClass, busy: () => S.syncing > 0 };
+  return { start: start, home: () => { S.screen = 'home'; if (S.data && S.data.theme) setTheme(S.data.theme); render(); }, ACT: ACT, onInput: onInput, onKey: onKey, switchClass: switchClass, busy: () => S.syncing > 0 };
 })();
 
 // ======================================================
@@ -848,7 +848,7 @@ const STU = (() => {
   };
 
   function start() {
-    S.data = BOOT.data;
+    S.data = BOOT.data; if (S.data && S.data.theme) setTheme(S.data.theme);
     S.term = S.data.currentTerm;
     render();
   }
@@ -861,7 +861,7 @@ const STU = (() => {
       const parts = text.split('｜').map(s => s.trim());
       return { level: Math.min(5, Number(m[1])), label: 'Level ' + m[1], title: parts[1] || '', text: parts[2] || '' };
     }
-    if (missing === 0) return { level: 1, label: '反應完全', title: '作業都交齊了', text: '產率 100%！繼續維持這個配方。' };
+    if (TH().auto) return TH().auto(missing); if (missing === 0) return { level: 1, label: '反應完全', title: '作業都交齊了', text: '產率 100%！繼續維持這個配方。' };
     if (missing <= 2) return { level: 3, label: '出現煙霧', title: '還有 ' + missing + ' 份反應物沒加入', text: '反應進行不完全，記得補交作業。' };
     if (missing <= 5) return { level: 4, label: '溫度上升', title: '缺交 ' + missing + ' 份作業！', text: '再不補交就要失控了，快點降溫。' };
     return { level: 5, label: '爆炸臨界', title: '作業幾乎全缺', text: '請立刻找老師啟動搶救程序。' };
@@ -920,7 +920,7 @@ const STU = (() => {
       return $app.innerHTML = h + '<div class="empty">' + esc(t.name) + '還沒有成績資料。</div>';
     }
 
-    h += '<div class="hero pop" style="background:' + L.bg + '">' + flaskSVG(A.level)
+    h += '<div class="hero pop" style="background:' + L.bg + '">' + (TH().hero ? TH().hero(A.level) : flaskSVG(A.level))
       + '<div style="flex:1;min-width:0"><span class="lv">' + esc(A.label) + '</span><h2>' + esc(A.title) + '</h2>' + (A.text ? '<p>' + esc(A.text) + '</p>' : '') + '</div>'
       + hazard(missing) + '</div>';
 
@@ -942,14 +942,14 @@ const STU = (() => {
         let prev = null;
         qs.forEach((q, i) => {
           const v = q.value;
-          if (v === '/') { h += '<div class="tile lost"><div class="tn"><span>' + (i + 1) + '</span></div><div class="tv">遺失</div><div class="tl">' + esc(q.name) + '</div></div>'; return; }
+          if (v === '/') { h += '<div class="tile lost"><div class="tn"><span>' + (i + 1) + '</span></div><div class="tv">' + TH().lost + '</div><div class="tl">' + esc(q.name) + '</div></div>'; return; }
           if (v === '' || !isFinite(Number(v))) { h += '<div class="tile none"><div class="tn"><span>' + (i + 1) + '</span></div><div class="tv">' + (v ? esc(v) : '—') + '</div><div class="tl">' + esc(q.name) + '</div></div>'; return; }
           const n = Number(v);
           const tr = prev === null ? '' : (n > prev ? '▲' : n < prev ? '▼' : '');
           prev = n;
           h += '<div class="tile" style="background:' + tileColor(n) + '"><div class="tn"><span>' + (i + 1) + '</span><span aria-label="' + (tr === '▲' ? '進步' : tr === '▼' ? '退步' : '') + '">' + tr + '</span></div><div class="tv">' + esc(v) + '</div><div class="tl">' + esc(q.name) + '</div></div>';
         });
-        h += '</div><div class="keys"><span>試紙色：</span><span class="k" style="background:var(--coral)">&lt;60</span><span class="k" style="background:var(--yellow)">60+</span><span class="k" style="background:var(--water)">75+</span><span class="k" style="background:var(--green)">90+</span><span>／遺失＝缺考</span></div>';
+        h += '</div><div class="keys"><span>' + TH().legend + '</span><span class="k" style="background:var(--coral)">&lt;60</span><span class="k" style="background:var(--yellow)">60+</span><span class="k" style="background:var(--water)">75+</span><span class="k" style="background:var(--green)">90+</span><span>' + TH().lostLegend + '</span></div>';
       }
       h += '</div>';
     } else {
@@ -977,7 +977,7 @@ const STU = (() => {
         .catch(e => toast('反應中斷：' + e.message, { bad: true }));
     }
   };
-  return { start: start, ACT: ACT, showMine: d => { S.data = d; S.term = d.currentTerm; S.back = true; window.scrollTo(0, 0); render(); } };
+  return { start: start, ACT: ACT, showMine: d => { S.data = d; if (d.theme) setTheme(d.theme); S.term = d.currentTerm; S.back = true; window.scrollTo(0, 0); render(); } };
 })();
 
 // ======================================================
