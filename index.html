@@ -190,17 +190,17 @@ table.t{border-collapse:separate;border-spacing:0;min-width:100%;font-size:17px}
 <script src="config.js"></script>
 <script>
 // ======================================================
-// 設定：config.js，網址參數 ?api=…&cid=… 可以覆蓋（方便分享、測試）
+// 設定：只讀 config.js
 // ======================================================
 const CONF = (() => {
   const c = Object.assign({ title: '化學成績', apiUrl: '', clientId: '' }, window.APP_CONFIG || {});
   try {
     const q = new URLSearchParams(location.search);
-    if (q.get('api')) localStorage.setItem('cfg_api', q.get('api'));
-    if (q.get('cid')) localStorage.setItem('cfg_cid', q.get('cid'));
+    localStorage.removeItem('cfg_api');
+    localStorage.removeItem('cfg_cid');
     if (q.get('reset') === '1') { localStorage.removeItem('cfg_api'); localStorage.removeItem('cfg_cid'); }
-    c.apiUrl = localStorage.getItem('cfg_api') || c.apiUrl;
-    c.clientId = localStorage.getItem('cfg_cid') || c.clientId;
+    // 後端網址與用戶端 ID 只從 config.js 讀，不接受網址參數（避免登入憑證被導到別的網站）
+
   } catch (e) {}
   return c;
 })();
@@ -1001,7 +1001,7 @@ function meChip(roleText) {
   return '<button class="me" data-act="me" aria-label="帳號：' + esc(u.email) + '"><i>' + esc((u.name || '我').slice(0, 1)) + '</i><span>' + esc(u.name || '') + '<br><span class="sub" style="font-size:12px">' + roleText + '</span></span></button>';
 }
 function showMe() {
-  modal('<h2>目前登入的帳號</h2><p>' + esc(BOOT.user.email) + '</p><div class="mbtns"><button class="btn" data-act="mclose">關閉</button><button class="btn y" data-act="switch">換帳號</button></div>');
+  modal('<h2>目前登入的帳號</h2><p>' + esc(BOOT.user.email) + '</p><p class="sub" style="margin-top:-6px">用學校或別人的電腦時，用完記得按「登出」。</p><div class="mbtns"><button class="btn" data-act="mclose">關閉</button><button class="btn y" data-act="switch">登出／換帳號</button></div>');
 }
 
 // ======================================================
